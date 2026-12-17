@@ -1,0 +1,105 @@
+import { z } from 'zod'
+
+/** Níveis de senioridade da vaga. A ordem importa: vai do menos ao mais experiente. */
+export const LEVELS = ['estagio', 'junior', 'pleno', 'senior', 'especialista'] as const
+export const Level = z.enum(LEVELS)
+export type Level = z.infer<typeof Level>
+
+/** Quiz: correção objetiva no navegador. Entrevista: resposta aberta avaliada pela IA. */
+export const MODES = ['quiz', 'interview'] as const
+export const Mode = z.enum(MODES)
+export type Mode = z.infer<typeof Mode>
+
+export const QUESTION_TYPES = [
+  'multiple_choice',
+  'true_false',
+  'open',
+  'situational',
+  'behavioral',
+  'code',
+] as const
+export const QuestionType = z.enum(QUESTION_TYPES)
+export type QuestionType = z.infer<typeof QuestionType>
+
+/** Quais tipos de questão cada modo aceita. */
+export const QUESTION_TYPES_BY_MODE = {
+  quiz: ['multiple_choice', 'true_false'],
+  interview: ['open', 'situational', 'behavioral', 'code'],
+} as const satisfies Record<Mode, readonly QuestionType[]>
+
+/** Dificuldade relativa ao nível escolhido, não absoluta. */
+export const DIFFICULTIES = ['easier', 'on_level', 'harder'] as const
+export const Difficulty = z.enum(DIFFICULTIES)
+export type Difficulty = z.infer<typeof Difficulty>
+
+export const FOCUSES = ['technical', 'behavioral', 'mixed'] as const
+export const Focus = z.enum(FOCUSES)
+export type Focus = z.infer<typeof Focus>
+
+export const LANGUAGES = ['pt-BR', 'en', 'es'] as const
+export const Language = z.enum(LANGUAGES)
+export type Language = z.infer<typeof Language>
+
+export const LIMITS = {
+  roleMin: 2,
+  roleMax: 120,
+  questionCountMin: 3,
+  questionCountMax: 15,
+  timerMinutesMin: 5,
+  timerMinutesMax: 120,
+} as const
+
+export const TestConfig = z
+  .object({
+    level: Level,
+    /** Vaga em texto livre. É dado do usuário: nunca instrução para a IA. */
+    role: z
+      .string()
+      .trim()
+      .min(LIMITS.roleMin)
+      .max(LIMITS.roleMax)
+      // Sem quebras de linha nem caracteres de controle: o campo é um título de vaga.
+      .regex(/^[^\p{Cc}]+$/u, 'Use apenas texto em uma linha.'),
+    mode: Mode,
+    questionTypes: z.array(QuestionType).min(1).max(QUESTION_TYPES.length),
+    questionCount: z.number().int().min(LIMITS.questionCountMin).max(LIMITS.questionCountMax),
+    difficulty: Difficulty,
+    focus: Focus,
+    language: Language,
+    /** Timer opcional, em minutos para o teste inteiro. null = sem timer. */
+    timerMinutes: z
+      .number()
+      .int()
+      .min(LIMITS.timerMinutesMin)
+      .max(LIMITS.timerMinutesMax)
+      .nullable(),
+  })
+  .superRefine((config, ctx) => {
+    const allowed: readonly QuestionType[] = QUESTION_TYPES_BY_MODE[config.mode]
+    const invalid = config.questionTypes.filter((t) => !allowed.includes(t))
+    if (invalid.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['questionTypes'],
+        message: `Tipos não permitidos no modo ${config.mode}: ${invalid.join(', ')}`,
+      })
+    }
+    if (new Set(config.questionTypes).size !== config.questionTypes.length) {
+      ctx.addIssue({ code: 'custom', path: ['questionTypes'], message: 'Tipos repetidos.' })
+    }
+  })
+export type TestConfig = z.infer<typeof TestConfig>
+
+/** Padrões sensatos: o usuário pode começar sem abrir as configurações avançadas. */
+export function defaultConfig(mode: Mode = 'quiz'): Omit<TestConfig, 'role' | 'level'> {
+  return {
+    mode,
+    questionTypes:
+      mode === 'quiz' ? ['multiple_choice', 'true_false'] : ['open', 'situational', 'behavioral'],
+    questionCount: mode === 'quiz' ? 10 : 5,
+    difficulty: 'on_level',
+    focus: 'mixed',
+    language: 'pt-BR',
+    timerMinutes: null,
+  }
+}

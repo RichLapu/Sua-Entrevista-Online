@@ -2,23 +2,23 @@
 
 Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualquer área), responda a um teste gerado pela IA e receba uma avaliação com feedback acionável.
 
-> Projeto de portfólio, em construção por fases. Fase atual: **1, Fundação**.
+> Projeto de portfólio, em construção por fases. Fase atual: **2, IA**.
 
 ## Princípios
 
 - **Sem banco de dados.** Sessões, respostas, histórico e preferências ficam no navegador (`localStorage`).
-- **Servidor stateless.** As rotas de API (Fase 2) só validam, chamam o Gemini e devolvem. Não guardam nem logam conteúdo.
+- **Servidor stateless.** As rotas de API só validam, chamam o Gemini e devolvem. Não guardam nem logam conteúdo.
 - **A chave da IA nunca vai para o cliente.** Fica em variável de ambiente.
 
 ## Stack
 
-|             | Escolha                                                | Por quê                                                    |
-| ----------- | ------------------------------------------------------ | ---------------------------------------------------------- |
-| Framework   | Next.js 16 (App Router), React 19, TypeScript `strict` | Hospedagem nativa na Vercel                                |
-| Estilo      | Tailwind CSS v4 + componentes próprios                 | Identidade própria, sem cara de template                   |
-| Contratos   | Zod 4                                                  | Um schema gera tipos TS e (Fase 2) o JSON Schema do Gemini |
-| IA (Fase 2) | `@google/genai`, API `generateContent`                 | SDK oficial vigente; stateless                             |
-| Testes      | Vitest (unitários), Playwright (E2E)                   |                                                            |
+|           | Escolha                                                | Por quê                                                                 |
+| --------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript `strict` | Hospedagem nativa na Vercel                                             |
+| Estilo    | Tailwind CSS v4 + componentes próprios                 | Identidade própria, sem cara de template                                |
+| Contratos | Zod 4                                                  | Um schema gera tipos TS e o JSON Schema enviado ao Gemini               |
+| IA        | `@google/genai` (API `generateContent`)                | SDK oficial vigente; o antigo `@google/generative-ai` foi descontinuado |
+| Testes    | Vitest (unitários), Playwright (E2E)                   |                                                                         |
 
 ## Estrutura
 
@@ -26,10 +26,14 @@ Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualqu
 app/                    rotas (App Router)
   (marketing)/page.tsx  página inicial
   design/               guia visual vivo
+  api/generate          gera o teste (stateless)
+  api/evaluate          avalia uma resposta aberta (stateless)
 components/
   layout/               cabeçalho, rodapé, troca de tema
   ui/                   primitivos do design system
 lib/
+  ai/                   AIProvider, GeminiProvider, prompts versionados, serviço, cliente HTTP
+  server/               handlers das rotas, env, validação HTTP, rate limit best-effort
   schemas/              contratos Zod: TestConfig, Question, Answer, Evaluation, Session
   session/              máquina de estados do teste (reducer puro) e seletores
   storage/              SessionStore sobre localStorage, com versão e migração
@@ -37,6 +41,8 @@ lib/
   design/               teste de contraste dos tokens
 docs/design.md          especificação visual
 e2e/                    testes Playwright
+evals/                  avaliação dos prompts contra a API real
+scripts/list-models.mjs lista os modelos disponíveis para a sua chave
 ```
 
 ## Rodando localmente
@@ -57,18 +63,59 @@ npm run dev
 
 ### Scripts
 
-| Script                            | O que faz                                    |
-| --------------------------------- | -------------------------------------------- |
-| `npm run dev`                     | Servidor de desenvolvimento                  |
-| `npm run build` / `start`         | Build e servidor de produção                 |
-| `npm run lint`                    | ESLint                                       |
-| `npm run typecheck`               | Gera os tipos de rota e roda `tsc`           |
-| `npm run format` / `format:check` | Prettier                                     |
-| `npm test`                        | Testes unitários (Vitest)                    |
-| `npm run e2e`                     | Testes E2E (Playwright; faz o build antes)   |
-| `npm run check`                   | lint + typecheck + format + testes unitários |
+| Script                            | O que faz                                                       |
+| --------------------------------- | --------------------------------------------------------------- |
+| `npm run dev`                     | Servidor de desenvolvimento                                     |
+| `npm run build` / `start`         | Build e servidor de produção                                    |
+| `npm run lint`                    | ESLint                                                          |
+| `npm run typecheck`               | Gera os tipos de rota e roda `tsc`                              |
+| `npm run format` / `format:check` | Prettier                                                        |
+| `npm test`                        | Testes unitários (Vitest)                                       |
+| `npm run e2e`                     | Testes E2E (Playwright; faz o build antes)                      |
+| `npm run check`                   | lint + typecheck + format + testes unitários                    |
+| `npm run ai:models`               | Lista os modelos Gemini que a sua chave pode usar               |
+| `npm run eval:prompts`            | Roda os casos de avaliação dos prompts na API real (gasta cota) |
 
 Na primeira execução do E2E em uma máquina nova, rode `npx playwright install chromium`.
+
+## IA (Gemini)
+
+### Chave
+
+1. Gere uma chave em [Google AI Studio → API keys](https://aistudio.google.com/app/api-keys).
+2. Coloque em `GEMINI_API_KEY` no `.env.local` (local) ou em _Environment Variables_ na Vercel. Nunca no código, nunca no cliente.
+3. Rode `npm run ai:models` e confira se os modelos de `GEMINI_MODEL_FAST` e `GEMINI_MODEL_EVAL` aparecem na lista.
+
+### Modelos
+
+- `GEMINI_MODEL_FAST` (padrão `gemini-2.5-flash-lite`): gera as questões. Rápido, barato e com a cota gratuita mais folgada.
+- `GEMINI_MODEL_EVAL` (padrão `gemini-2.5-flash`): avalia respostas abertas, onde vale um modelo um pouco mais capaz.
+- Os padrões são os IDs que o guia oficial do SDK marca como estáveis. A página de modelos (ai.google.dev) não pôde ser consultada durante o desenvolvimento, então confirme com `npm run ai:models`.
+- O "thinking" é ajustado por família (`lib/ai/gemini-provider.ts`): desligado na geração com 2.5, orçamento pequeno na avaliação, nível `LOW` no Gemini 3+.
+
+### Como as chamadas funcionam
+
+- **Quiz: 1 chamada.** As questões e o gabarito vêm juntos e a correção é feita no navegador.
+- **Entrevista: 1 + 1 por resposta** (e mais 1 por resposta de aprofundamento, no máximo uma por questão).
+- **Saída estruturada:** `responseMimeType: application/json` + `responseJsonSchema` gerado do Zod. O servidor valida de novo com Zod; se falhar, devolve os erros ao modelo e pede correção (1 tentativa de reparo). Persistindo, responde `invalid_response` e a interface oferece "Tentar de novo".
+- **Prompt injection:** vaga, questão e resposta vão em tags delimitadas, com `<` e `>` neutralizados, e as instruções do sistema tratam tudo como dado. A vaga não aceita quebras de linha.
+- **Safety settings:** `BLOCK_ONLY_HIGH` nas quatro categorias, para não barrar temas legítimos (saúde, segurança do trabalho, conflitos). Bloqueio vira `blocked` com mensagem amigável.
+- **Erros:** cada falha vira um código (`rate_limited`, `timeout`, `invalid_key`, `blocked`...) com mensagem em pt-BR e ação de recuperação. Os logs do servidor registram só o código, nunca o conteúdo.
+
+### Limites do plano gratuito
+
+A chave gratuita tem limites de requisições por minuto e por dia (consulte os valores atuais em [ai.google.dev/gemini-api/docs/rate-limits](https://ai.google.dev/gemini-api/docs/rate-limits)). Como a chave do servidor é compartilhada por todos os visitantes:
+
+- `429` com espera curta (até 4s) é repetido uma vez no servidor; acima disso a rota devolve `429` com `Retry-After` e a interface mostra "muita gente usando agora, tente em instantes".
+- **Privacidade:** no plano gratuito, o Google pode usar o conteúdo enviado para melhorar os produtos dele (confira os termos atuais). A interface avisa isso. No plano pago, esse uso não se aplica e os limites são bem maiores.
+
+### Traga sua própria chave (BYOK)
+
+A pessoa pode usar a própria chave gratuita do Gemini. Ela fica só no navegador (`sessionStorage` por padrão; `localStorage` apenas com "lembrar neste dispositivo") e vai no cabeçalho `x-gemini-api-key`. O servidor repassa ao Gemini sem armazenar nem logar. Risco: um XSS na página conseguiria ler a chave; por isso não renderizamos HTML vindo da IA e a Fase 4 adiciona CSP estrita. A tela de configuração chega na Fase 3.
+
+### Rate limit: o que dá e o que não dá
+
+Sem armazenamento compartilhado (restrição do projeto), **não existe rate limit confiável no código**: cada instância serverless tem a própria memória. O limitador em `lib/server/rate-limit.ts` (12 req/min por IP, por instância) só freia rajadas. A proteção real recomendada é uma regra de rate limit no **Vercel Firewall** para `/api/*` (a verificar na Fase 5, conforme o plano), somada ao limite da própria chave. Outras defesas: limite de tamanho do corpo (4 KB / 32 KB), validação Zod, `maxOutputTokens`, timeout de 40-50s e recusa de chamadas de outra origem.
 
 ## Decisões da Fase 1
 
@@ -80,7 +127,6 @@ Na primeira execução do E2E em uma máquina nova, rode `npx playwright install
 
 ## Próximos passos
 
-- Fase 2: `AIProvider` + `GeminiProvider`, prompts versionados, rotas `generate` e `evaluate`, retry com reparo, BYOK.
 - Fase 3: setup, execução (Quiz e Entrevista), resultado, histórico, retomar sessão.
 - Fase 4: acabamento, acessibilidade, CSP, impressão/exportação, apagar dados.
 - Fase 5: deploy na Vercel, checklist de produção, limites do plano gratuito do Gemini.

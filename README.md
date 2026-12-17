@@ -97,9 +97,9 @@ Na primeira execução do E2E em uma máquina nova, rode `npx playwright install
 
 ### Modelos
 
-- `GEMINI_MODEL_FAST` (padrão `gemini-2.5-flash-lite`): gera as questões. Rápido, barato e com a cota gratuita mais folgada.
-- `GEMINI_MODEL_EVAL` (padrão `gemini-2.5-flash`): avalia respostas abertas, onde vale um modelo um pouco mais capaz.
-- Os padrões são os IDs que o guia oficial do SDK marca como estáveis. A página de modelos (ai.google.dev) não pôde ser consultada durante o desenvolvimento, então confirme com `npm run ai:models`.
+- `GEMINI_MODEL_FAST` (padrão `gemini-3.5-flash-lite`): gera as questões. Rápido, barato e com a cota gratuita mais folgada.
+- `GEMINI_MODEL_EVAL` (padrão `gemini-3.5-flash`): avalia respostas abertas, onde vale um modelo um pouco mais capaz.
+- Os padrões foram validados com `npm run eval:prompts` em 17/12/2026. A família 2.5 ainda aparece em `npm run ai:models`, mas a API recusa com 404 ("no longer available to new users") em chaves novas. Confirme com `npm run ai:models` e rode os evals antes de trocar.
 - O "thinking" é ajustado por família (`lib/ai/gemini-provider.ts`): desligado na geração com 2.5, orçamento pequeno na avaliação, nível `LOW` no Gemini 3+.
 
 ### Como as chamadas funcionam

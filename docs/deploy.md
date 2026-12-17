@@ -28,14 +28,16 @@ o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do 
    | Nome                | Valor                   | Ambientes           |
    | ------------------- | ----------------------- | ------------------- |
    | `GEMINI_API_KEY`    | sua chave               | Production          |
-   | `GEMINI_MODEL_FAST` | `gemini-2.5-flash-lite` | Production, Preview |
-   | `GEMINI_MODEL_EVAL` | `gemini-2.5-flash`      | Production, Preview |
+   | `GEMINI_MODEL_FAST` | `gemini-3.5-flash-lite` | Production, Preview |
+   | `GEMINI_MODEL_EVAL` | `gemini-3.5-flash`      | Production, Preview |
 
    A chave só em **Production** de propósito: sem ela, previews de PR respondem
    "servidor sem chave" (503) e não gastam a cota. Para testar um preview com IA, use a
    chave própria em Configurações (BYOK).
    Os nomes dos modelos são opcionais: sem eles, valem os padrões de `lib/server/env.ts`.
-   Rode `npm run ai:models` com a sua chave para ver quais modelos ela enxerga.
+   Rode `npm run ai:models` com a sua chave para ver quais modelos ela enxerga. Atenção: a lista
+   inclui modelos que a API já recusa para contas novas (a família 2.5 responde 404 "no longer
+   available to new users"). Só confie num modelo depois de `npm run eval:prompts` passar com ele.
 
 5. **Deploy.**
 
@@ -110,6 +112,6 @@ O relatório sai em `evals/output/`. Rode de novo ao trocar de modelo ou de prom
 **[a confirmar]** nos [termos atuais da Gemini API](https://ai.google.dev/gemini-api/terms)
 e na página de [limites de uso](https://ai.google.dev/gemini-api/docs/rate-limits): no plano
 gratuito, o Google pode usar prompts e respostas para melhorar os produtos, e os limites por
-minuto e por dia variam por modelo. Confira os números de `gemini-2.5-flash-lite` e
-`gemini-2.5-flash` no painel do AI Studio. O app avisa isso no setup e em Configurações
+minuto e por dia variam por modelo. Confira os números de `gemini-3.5-flash-lite` e
+`gemini-3.5-flash` no painel do AI Studio. O app avisa isso no setup e em Configurações
 e recomenda não colocar dados pessoais nas respostas.

@@ -10,8 +10,6 @@ const ALLOWED = new Set([
   'enum',
   'items',
   'prefixItems',
-  'minItems',
-  'maxItems',
   'minimum',
   'maximum',
   'anyOf',

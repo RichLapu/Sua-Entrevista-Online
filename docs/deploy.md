@@ -29,7 +29,7 @@ o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do 
    | ------------------- | ----------------------- | ------------------- |
    | `GEMINI_API_KEY`    | sua chave               | Production          |
    | `GEMINI_MODEL_FAST` | `gemini-3.5-flash-lite` | Production, Preview |
-   | `GEMINI_MODEL_EVAL` | `gemini-3.5-flash`      | Production, Preview |
+   | `GEMINI_MODEL_EVAL` | `gemini-3.5-flash-lite` | Production, Preview |
 
    A chave só em **Production** de propósito: sem ela, previews de PR respondem
    "servidor sem chave" (503) e não gastam a cota. Para testar um preview com IA, use a
@@ -112,6 +112,5 @@ O relatório sai em `evals/output/`. Rode de novo ao trocar de modelo ou de prom
 **[a confirmar]** nos [termos atuais da Gemini API](https://ai.google.dev/gemini-api/terms)
 e na página de [limites de uso](https://ai.google.dev/gemini-api/docs/rate-limits): no plano
 gratuito, o Google pode usar prompts e respostas para melhorar os produtos, e os limites por
-minuto e por dia variam por modelo. Confira os números de `gemini-3.5-flash-lite` e
-`gemini-3.5-flash` no painel do AI Studio. O app avisa isso no setup e em Configurações
+minuto e por dia variam por modelo. Confira os números de `gemini-3.5-flash-lite` no painel do AI Studio. O app avisa isso no setup e em Configurações
 e recomenda não colocar dados pessoais nas respostas.

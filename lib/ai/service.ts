@@ -9,6 +9,7 @@ import {
 import type { EvaluateRequest } from './contracts'
 import { AIError } from './errors'
 import { toProviderSchema } from './json-schema'
+import { decodeEntitiesDeep } from './entities'
 import { RawEvaluation, RawGeneration, type RawQuestion } from './output-schemas'
 import { EVALUATE_MAX_TOKENS, EVALUATE_SYSTEM, buildEvaluatePrompt } from './prompts/evaluate'
 import { GENERATE_SYSTEM, buildGeneratePrompt, generateMaxTokens } from './prompts/generate'
@@ -62,7 +63,7 @@ function validate<Raw, Out>(
 ): Step<Out> {
   let json: unknown
   try {
-    json = JSON.parse(text)
+    json = decodeEntitiesDeep(JSON.parse(text))
   } catch {
     return { ok: false, issue: 'o texto não é um JSON válido.' }
   }

@@ -4,7 +4,7 @@ import type { ModelTier } from '@/lib/ai/provider'
 /** Padrões quando as variáveis não estão definidas. Confirme os IDs com `npm run ai:models`. */
 export const DEFAULT_MODELS: Record<ModelTier, string> = {
   fast: 'gemini-3.5-flash-lite',
-  eval: 'gemini-3.5-flash',
+  eval: 'gemini-3.5-flash-lite',
 }
 
 export function serverEnv() {

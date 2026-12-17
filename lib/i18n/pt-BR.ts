@@ -53,6 +53,9 @@ export const ptBR = {
   footer: {
     privacy: 'Suas respostas e seu histórico ficam só neste navegador. O servidor não guarda nada.',
     portfolio: 'Projeto de portfólio.',
+    createdBy: 'Criado e desenvolvido por:',
+    author: 'Richard Lapuente',
+    rights: 'Todos os direitos reservados.',
   },
   levels: {
     estagio: {

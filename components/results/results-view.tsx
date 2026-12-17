@@ -1,13 +1,13 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EvaluationView } from '@/components/test/evaluation-view'
 import { StateMessage } from '@/components/test/state-message'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
 import { useTestSession } from '@/lib/hooks/use-test-session'
-import { t } from '@/lib/i18n'
+import { locale, t } from '@/lib/i18n'
 import type { Answer, Question, Session } from '@/lib/schemas'
 import { type QuestionResult, computeResults } from '@/lib/session/results'
 import { startRetrySession, startSession } from '@/lib/session/start'
@@ -45,6 +45,22 @@ function Results({ session }: { session: Session }) {
   const quiz = config.mode === 'quiz'
   const correct = results.questions.filter((r) => r.correct).length
 
+  // Na impressão, abre todas as revisões (detalhes fechados não saem no papel).
+  useEffect(() => {
+    let opened: HTMLDetailsElement[] = []
+    const before = () => {
+      opened = [...document.querySelectorAll<HTMLDetailsElement>('details:not([open])')]
+      opened.forEach((d) => (d.open = true))
+    }
+    const after = () => opened.forEach((d) => (d.open = false))
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
+
   const go = (id: string | null) => (id ? router.push(`/test/${id}`) : setError(true))
 
   return (
@@ -68,9 +84,21 @@ function Results({ session }: { session: Session }) {
               ? t.results.correctCount(correct, results.total)
               : t.results.answered(results.answered, results.total)}
           </p>
+          {session.completedAt && (
+            <p className="mt-1 hidden text-sm text-ink-2 print:block">
+              {t.results.completedOn(
+                new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(
+                  new Date(session.completedAt),
+                ),
+              )}
+            </p>
+          )}
         </div>
 
-        <section aria-labelledby="actions" className="flex flex-col gap-3 lg:items-stretch">
+        <section
+          aria-labelledby="actions"
+          className="flex flex-col gap-3 lg:items-stretch print:hidden"
+        >
           <h2 id="actions" className="sr-only">
             {t.results.actions}
           </h2>
@@ -96,6 +124,9 @@ function Results({ session }: { session: Session }) {
             }}
           >
             {t.results.changeConfig}
+          </Button>
+          <Button variant="quiet" onClick={() => window.print()}>
+            {t.results.print}
           </Button>
           {error && <Notice tone="danger" role="alert" title={t.results.retryFailed} />}
         </section>

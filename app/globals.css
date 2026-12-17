@@ -81,6 +81,34 @@
   --danger-soft: #3a1e1b;
 }
 
+/*
+ * Impressão / PDF: sempre o tema claro, em papel branco, seja qual for o tema da tela.
+ * Especificidade (html:root:root) acima dos blocos escuros.
+ */
+@media print {
+  html:root:root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --sunken: #f3f0ea;
+    --ink: #1e1a15;
+    --ink-2: #4a433a;
+    --ink-3: #5f564b;
+    --rule: #d6cfc2;
+    --rule-strong: #8c806e;
+    --accent: #a3441c;
+    --accent-hover: #8a3815;
+    --accent-soft: #f3e3d7;
+    --on-accent: #fffbf6;
+    --success: #2f6b3f;
+    --success-soft: #e2eedf;
+    --warning: #7f5400;
+    --warning-soft: #f5ebd3;
+    --danger: #a12a2a;
+    --danger-soft: #f6deda;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
@@ -139,6 +167,15 @@
 
   --container-prose: 40rem;
   --container-page: 72rem;
+
+  /* Entrada de conteúdo novo (retorno da IA, gabarito): curta, sem quicar. */
+  --animate-enter: enter 260ms var(--ease-out-soft) both;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 }
 
 @layer base {
@@ -179,6 +216,19 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: var(--radius-sm);
+  }
+
+  @media print {
+    body {
+      font-size: 11pt;
+    }
+    li,
+    section > div {
+      break-inside: avoid;
+    }
+    h2 {
+      break-after: avoid;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

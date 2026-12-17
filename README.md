@@ -2,7 +2,9 @@
 
 Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualquer área), responda a um teste gerado pela IA e receba uma avaliação com feedback acionável.
 
-> Projeto de portfólio, em construção por fases. Fase atual: **4, acabamento**.
+[![CI](https://github.com/RichLapu/Sua-Entrevista-Online/actions/workflows/ci.yml/badge.svg)](https://github.com/RichLapu/Sua-Entrevista-Online/actions/workflows/ci.yml)
+
+> Projeto de portfólio. Fase atual: **5, deploy**. Para publicar, siga [docs/deploy.md](docs/deploy.md).
 
 ## Princípios
 
@@ -95,9 +97,9 @@ Na primeira execução do E2E em uma máquina nova, rode `npx playwright install
 
 ### Modelos
 
-- `GEMINI_MODEL_FAST` (padrão `gemini-2.5-flash-lite`): gera as questões. Rápido, barato e com a cota gratuita mais folgada.
-- `GEMINI_MODEL_EVAL` (padrão `gemini-2.5-flash`): avalia respostas abertas, onde vale um modelo um pouco mais capaz.
-- Os padrões são os IDs que o guia oficial do SDK marca como estáveis. A página de modelos (ai.google.dev) não pôde ser consultada durante o desenvolvimento, então confirme com `npm run ai:models`.
+- `GEMINI_MODEL_FAST` (padrão `gemini-3.5-flash-lite`): gera as questões. Rápido, barato e com a cota gratuita mais folgada.
+- `GEMINI_MODEL_EVAL` (padrão `gemini-3.5-flash`): avalia respostas abertas, onde vale um modelo um pouco mais capaz.
+- Os padrões foram validados com `npm run eval:prompts` em 17/12/2026. A família 2.5 ainda aparece em `npm run ai:models`, mas a API recusa com 404 ("no longer available to new users") em chaves novas. Confirme com `npm run ai:models` e rode os evals antes de trocar.
 - O "thinking" é ajustado por família (`lib/ai/gemini-provider.ts`): desligado na geração com 2.5, orçamento pequeno na avaliação, nível `LOW` no Gemini 3+.
 
 ### Como as chamadas funcionam
@@ -171,6 +173,21 @@ O que de fato protege contra XSS:
 - **Telas de erro:** `error.tsx` e `global-error.tsx` não exibem a mensagem técnica (ela pode conter dados da sessão) e lembram que os dados continuam salvos.
 - **Movimento:** retorno da IA e gabarito entram com uma animação curta, desligada por `prefers-reduced-motion`.
 
+## Deploy (Fase 5)
+
+O passo a passo, os limites de execução, as camadas de proteção contra abuso e o checklist pós-deploy estão em [docs/deploy.md](docs/deploy.md). Em resumo:
+
+- Importar o repositório na Vercel, com Node 22 e `GEMINI_API_KEY` só em Production (previews não gastam a cota).
+- **Desligar o faturamento no projeto do Google ligado à chave:** é o que garante custo zero mesmo sob abuso.
+- Regra de rate limit no Vercel Firewall para `/api/*` (o Hobby permite uma regra, por IP). O limite em memória do app é só best-effort.
+- O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação, testes unitários, E2E com a IA simulada e uma checagem de que nenhum código de IA chega ao bundle do navegador.
+
 ## Próximos passos
 
-- Fase 5: deploy na Vercel, checklist de produção, limites do plano gratuito do Gemini.
+Ideias fora do escopo atual, para conversar antes de implementar:
+
+- Modo **teste prático** (enunciado maior, entrega em texto ou código, rubrica própria).
+- Outros idiomas da interface (os textos já estão centralizados em `lib/i18n`).
+- Importar o JSON exportado em outro navegador.
+- Rate limit compartilhado entre instâncias, se o uso crescer. Isso exigiria um serviço externo (Redis/KV), que hoje está fora por decisão de projeto.
+- Streaming da avaliação, para a resposta aparecer enquanto é escrita.

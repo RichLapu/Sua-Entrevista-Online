@@ -179,7 +179,7 @@ O passo a passo, os limites de execução, as camadas de proteção contra abuso
 
 - Importar o repositório na Vercel, com Node 22 e `GEMINI_API_KEY` só em Production (previews não gastam a cota).
 - **Desligar o faturamento no projeto do Google ligado à chave:** é o que garante custo zero mesmo sob abuso.
-- Regra de rate limit no Vercel Firewall para `/api/*`. O limite em memória do app é só best-effort.
+- Regra de rate limit no Vercel Firewall para `/api/*` (o Hobby permite uma regra, por IP). O limite em memória do app é só best-effort.
 - O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação, testes unitários, E2E com a IA simulada e uma checagem de que nenhum código de IA chega ao bundle do navegador.
 
 ## Próximos passos

@@ -3,8 +3,9 @@
 Guia para publicar o Sua Entrevista Online. O app não tem banco, fila nem storage no servidor:
 o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do Gemini.
 
-> Itens marcados **[a confirmar]** dependem de limites de plano da Vercel e do Google, que
-> mudam com frequência. Confira na documentação oficial antes de publicar.
+> Limites da Vercel conferidos na documentação oficial em 17/12/2026. Itens marcados
+> **[a confirmar]** não puderam ser verificados (a documentação do Google não estava acessível
+> daqui) e devem ser conferidos antes de publicar. Planos mudam: reveja ao fazer o deploy.
 
 ## 1. Antes de começar
 
@@ -41,9 +42,10 @@ o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do 
 ## 3. Limites de execução
 
 - As rotas `/api/generate` e `/api/evaluate` declaram `maxDuration = 60`, e o próprio
-  handler corta a chamada à IA antes (50 s e 40 s). **[a confirmar]** o teto de duração de
-  função no plano Hobby (o padrão atual com Fluid Compute pode ser maior que 60 s; se for
-  menor, reduza `maxDuration` e os timeouts em `lib/server/handlers.ts`).
+  handler corta a chamada à IA antes (50 s e 40 s). No Hobby, com Fluid Compute (padrão em
+  projetos novos), o padrão e o máximo são 300 s, então 60 s cabe com folga. O valor baixo é
+  de propósito: limita quanto uma chamada travada consome.
+  ([Vercel: Functions limitations](https://vercel.com/docs/functions/limitations#max-duration))
 - Corpo das requisições limitado no handler (4 KB na geração, 32 KB na avaliação).
 
 ## 4. Proteção contra abuso
@@ -51,9 +53,14 @@ o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do 
 Em camadas, da mais forte para a mais fraca:
 
 1. **Faturamento desligado no Google** (item 1): o teto de custo é zero.
-2. **Regra de rate limit no Vercel Firewall** para `/api/*`, por IP. Sugestão: 20
-   requisições por minuto, com ação "Deny" (429). **[a confirmar]** disponibilidade e limites
-   de regras de rate limit no plano Hobby.
+2. **Regra de rate limit no Vercel Firewall** para `/api/*`. Disponível no Hobby, com limites:
+   **1 regra de rate limit por projeto** (dentro de 3 regras personalizadas), chave por IP (ou
+   JA4), janela fixa de 10 s a 10 min e 1.000.000 de requisições permitidas incluídas.
+   ([Vercel: WAF Rate Limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting))
+   Configuração sugerida: Firewall → Add New → Rule → If **Request Path** **Starts with**
+   `/api/` → Then **Rate Limit**, Fixed Window, 60 s, 20 requisições, chave IP, ação padrão
+   **429**. Deixe em **Log** por um dia antes de aplicar, se quiser observar o tráfego.
+   Os contadores são por região, então o limite efetivo pode ser um pouco maior.
 3. **Rate limit em memória** (`lib/server/rate-limit.ts`, 12/min por IP): best-effort. Cada
    instância de função tem a própria memória e ela some no cold start; com várias instâncias,
    o limite real é maior. Serve para conter rajadas, não como garantia.
@@ -100,6 +107,9 @@ O relatório sai em `evals/output/`. Rode de novo ao trocar de modelo ou de prom
 
 ## Privacidade no plano gratuito
 
-**[a confirmar]** nos termos atuais da Gemini API: no plano gratuito, o Google pode usar
-prompts e respostas para melhorar os produtos. O app avisa isso no setup e em Configurações
+**[a confirmar]** nos [termos atuais da Gemini API](https://ai.google.dev/gemini-api/terms)
+e na página de [limites de uso](https://ai.google.dev/gemini-api/docs/rate-limits): no plano
+gratuito, o Google pode usar prompts e respostas para melhorar os produtos, e os limites por
+minuto e por dia variam por modelo. Confira os números de `gemini-2.5-flash-lite` e
+`gemini-2.5-flash` no painel do AI Studio. O app avisa isso no setup e em Configurações
 e recomenda não colocar dados pessoais nas respostas.

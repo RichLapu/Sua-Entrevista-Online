@@ -28,7 +28,8 @@ export function SampleFeedback() {
         {(Object.keys(rubric) as (keyof Rubric)[]).map((key) => (
           <div key={key} className="contents">
             <dt className="text-ink-2">{t.rubric[key]}</dt>
-            <dd className="flex items-center gap-1" aria-label={`${rubric[key]} de 5`}>
+            <dd className="flex items-center gap-1">
+              <span className="sr-only">{`${rubric[key]} de 5`}</span>
               {Array.from({ length: 5 }, (_, i) => (
                 <span
                   key={i}

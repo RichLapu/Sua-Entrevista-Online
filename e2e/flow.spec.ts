@@ -139,3 +139,28 @@ test('teste inexistente explica que os dados ficam no navegador', async ({ page 
     page.getByRole('heading', { name: 'Teste não encontrado neste navegador' }),
   ).toBeVisible()
 })
+
+test('configurações: apagar todos os dados limpa histórico, tema e chave', async ({ page }) => {
+  await page.route('**/api/generate', (route) => json(route, { questions: quizQuestions }))
+  await setup(page, { role: 'Recepcionista', mode: 'Quiz' })
+  await expect(page.getByRole('heading', { name: /base principal/ })).toBeVisible()
+
+  await page.getByRole('link', { name: /^(Configurações|Ajustes)$/ }).click()
+  await page.getByLabel('Chave da API').fill('AIzaSyTESTKEY1234567890abcdef')
+  await page.getByRole('button', { name: 'Salvar chave' }).click()
+  await expect(page.getByText('Em uso nesta aba.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Apagar todos os dados' }).click()
+  await page.getByRole('button', { name: 'Sim, apagar tudo' }).click()
+  await expect(page.getByText('Nada do Sua Entrevista Online ficou neste navegador.')).toBeVisible()
+  await expect(page.getByText('Em uso nesta aba.')).toBeHidden()
+
+  const leftovers = await page.evaluate(() =>
+    [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) =>
+      k.startsWith('seo:'),
+    ),
+  )
+  expect(leftovers).toEqual([])
+  await page.getByRole('link', { name: 'Histórico' }).click()
+  await expect(page.getByText('Nenhum teste por aqui ainda.')).toBeVisible()
+})

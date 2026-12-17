@@ -2,7 +2,9 @@
 
 Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualquer área), responda a um teste gerado pela IA e receba uma avaliação com feedback acionável.
 
-> Projeto de portfólio, em construção por fases. Fase atual: **4, acabamento**.
+[![CI](https://github.com/RichLapu/Sua-Entrevista-Online/actions/workflows/ci.yml/badge.svg)](https://github.com/RichLapu/Sua-Entrevista-Online/actions/workflows/ci.yml)
+
+> Projeto de portfólio. Fase atual: **5, deploy**. Para publicar, siga [docs/deploy.md](docs/deploy.md).
 
 ## Princípios
 
@@ -171,6 +173,21 @@ O que de fato protege contra XSS:
 - **Telas de erro:** `error.tsx` e `global-error.tsx` não exibem a mensagem técnica (ela pode conter dados da sessão) e lembram que os dados continuam salvos.
 - **Movimento:** retorno da IA e gabarito entram com uma animação curta, desligada por `prefers-reduced-motion`.
 
+## Deploy (Fase 5)
+
+O passo a passo, os limites de execução, as camadas de proteção contra abuso e o checklist pós-deploy estão em [docs/deploy.md](docs/deploy.md). Em resumo:
+
+- Importar o repositório na Vercel, com Node 22 e `GEMINI_API_KEY` só em Production (previews não gastam a cota).
+- **Desligar o faturamento no projeto do Google ligado à chave:** é o que garante custo zero mesmo sob abuso.
+- Regra de rate limit no Vercel Firewall para `/api/*`. O limite em memória do app é só best-effort.
+- O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação, testes unitários, E2E com a IA simulada e uma checagem de que nenhum código de IA chega ao bundle do navegador.
+
 ## Próximos passos
 
-- Fase 5: deploy na Vercel, checklist de produção, limites do plano gratuito do Gemini.
+Ideias fora do escopo atual, para conversar antes de implementar:
+
+- Modo **teste prático** (enunciado maior, entrega em texto ou código, rubrica própria).
+- Outros idiomas da interface (os textos já estão centralizados em `lib/i18n`).
+- Importar o JSON exportado em outro navegador.
+- Rate limit compartilhado entre instâncias, se o uso crescer. Isso exigiria um serviço externo (Redis/KV), que hoje está fora por decisão de projeto.
+- Streaming da avaliação, para a resposta aparecer enquanto é escrita.

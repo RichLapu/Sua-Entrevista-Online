@@ -13,12 +13,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",
+    "ai:models": "node --env-file-if-exists=.env.local scripts/list-models.mjs",
+    "eval:prompts": "vitest run --config vitest.eval.config.mts"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

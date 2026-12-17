@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens: "caderno de um mentor exigente".
+ * Papel quente, tinta escura, um único destaque terracota.
+ * Contraste validado (WCAG AA) em lib/design/contrast.test.ts. Documentação em docs/design.md.
+ *
+ * Os componentes usam só os tokens semânticos (bg-paper, text-ink, border-rule...):
+ * o modo escuro troca os valores aqui e nenhum componente precisa de `dark:`.
+ */
+
+:root {
+  color-scheme: light;
+  --paper: #f5f1e8;
+  --surface: #fbf8f2;
+  --sunken: #ece6da;
+  --ink: #1e1a15;
+  --ink-2: #574f45;
+  --ink-3: #6e6458;
+  --rule: #dcd4c6;
+  --rule-strong: #8c806e;
+  --accent: #a3441c;
+  --accent-hover: #8a3815;
+  --accent-soft: #f3e3d7;
+  --on-accent: #fffbf6;
+  --success: #2f6b3f;
+  --success-soft: #e2eedf;
+  --warning: #7f5400;
+  --warning-soft: #f5ebd3;
+  --danger: #a12a2a;
+  --danger-soft: #f6deda;
+}
+
+/*
+ * Sem escolha salva: segue o sistema. Escolha salva: data-theme no <html> manda.
+ * Os dois blocos escuros são idênticos de propósito (CSS não tem mixin nativo);
+ * o teste de contraste falha se eles divergirem.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #171411;
+    --surface: #1f1b17;
+    --sunken: #110f0d;
+    --ink: #eee7db;
+    --ink-2: #b5ab9c;
+    --ink-3: #8c8275;
+    --rule: #342e28;
+    --rule-strong: #7a6f62;
+    --accent: #e58a5c;
+    --accent-hover: #f0a27a;
+    --accent-soft: #3a2519;
+    --on-accent: #1a120c;
+    --success: #7dbb8a;
+    --success-soft: #1e2c21;
+    --warning: #e0b45c;
+    --warning-soft: #322914;
+    --danger: #ee8a80;
+    --danger-soft: #3a1e1b;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #171411;
+  --surface: #1f1b17;
+  --sunken: #110f0d;
+  --ink: #eee7db;
+  --ink-2: #b5ab9c;
+  --ink-3: #8c8275;
+  --rule: #342e28;
+  --rule-strong: #7a6f62;
+  --accent: #e58a5c;
+  --accent-hover: #f0a27a;
+  --accent-soft: #3a2519;
+  --on-accent: #1a120c;
+  --success: #7dbb8a;
+  --success-soft: #1e2c21;
+  --warning: #e0b45c;
+  --warning-soft: #322914;
+  --danger: #ee8a80;
+  --danger-soft: #3a1e1b;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+@theme {
+  /* Escala tipográfica ~1.25 sobre corpo de 17px, pensada para leitura de respostas longas. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.4375rem;
+  --text-3xl--line-height: 1.12;
+  --text-4xl: 3.0625rem;
+  --text-4xl--line-height: 1.05;
+
+  /* Cantos discretos: nada de pílulas em tudo. */
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  /* Uma única sombra, só para elementos que flutuam (menus, diálogos). */
+  --shadow-float: 0 1px 2px rgb(30 26 21 / 0.08), 0 8px 24px -8px rgb(30 26 21 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 140ms;
+  --default-transition-timing-function: var(--ease-out-soft);
+
+  --container-prose: 40rem;
+  --container-page: 72rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-feature-settings: 'kern', 'liga';
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  /* Foco sempre visível no teclado, nunca no clique. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

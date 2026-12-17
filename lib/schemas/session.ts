@@ -15,8 +15,12 @@ export const ERROR_CODES = [
   'blocked',
   'needs_clarification',
   'interrupted',
+  'invalid_key',
+  'misconfigured',
+  'bad_request',
   'server',
 ] as const
+// Novos códigos podem ser adicionados sem migração: dados antigos continuam válidos.
 export const AppErrorCode = z.enum(ERROR_CODES)
 export type AppErrorCode = z.infer<typeof AppErrorCode>
 

@@ -1,4 +1,4 @@
-import type { Difficulty, Focus, Level, Mode, QuestionType } from '@/lib/schemas'
+import type { AppErrorCode, Difficulty, Focus, Level, Mode, QuestionType } from '@/lib/schemas'
 
 /**
  * Textos da interface em português do Brasil.
@@ -88,6 +88,21 @@ export const ptBR = {
     'Professor de Matemática',
     'Analista de RH',
   ],
+  errors: {
+    network: 'Sem conexão com o servidor. Confira sua internet e tente de novo.',
+    timeout: 'A IA demorou demais para responder. Tente de novo.',
+    rate_limited:
+      'Muita gente usando agora e o limite gratuito da IA foi atingido. Tente em instantes.',
+    invalid_response: 'A IA respondeu em um formato inesperado. Tente de novo.',
+    blocked: 'A IA se recusou a responder este conteúdo. Ajuste o texto e tente de novo.',
+    needs_clarification: 'Não entendemos a vaga. Revise o nome e tente de novo.',
+    interrupted: 'A operação foi interrompida. Tente de novo.',
+    invalid_key: 'A chave da API do Gemini não foi aceita. Confira a chave nas configurações.',
+    misconfigured:
+      'O servidor ainda não tem uma chave de IA configurada. Use sua própria chave nas configurações.',
+    bad_request: 'Os dados enviados não são válidos. Recarregue a página e tente de novo.',
+    server: 'Algo deu errado do nosso lado. Tente de novo.',
+  } satisfies Record<AppErrorCode, string>,
   rubric: {
     correctness: 'Correção',
     depth: 'Profundidade',

@@ -55,6 +55,8 @@ export const ptBR = {
     portfolio: 'Projeto de portfólio.',
     createdBy: 'Criado e desenvolvido por:',
     author: 'Richard Lapuente',
+    authorUrl: 'https://www.linkedin.com/in/richard-lapuente/',
+    opensInNewTab: '(perfil no LinkedIn, abre em nova aba)',
     rights: 'Todos os direitos reservados.',
   },
   levels: {

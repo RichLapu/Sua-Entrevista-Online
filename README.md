@@ -2,7 +2,7 @@
 
 Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualquer área), responda a um teste gerado pela IA e receba uma avaliação com feedback acionável.
 
-> Projeto de portfólio, em construção por fases. Fase atual: **3, fluxo completo**.
+> Projeto de portfólio, em construção por fases. Fase atual: **4, acabamento**.
 
 ## Princípios
 
@@ -143,7 +143,34 @@ Sem armazenamento compartilhado (restrição do projeto), **não existe rate lim
 - **Atalhos `[` e `]`** para mudar de questão, ignorados dentro da caixa de texto. Evitei `Alt + ←/→`, que é o "voltar" do navegador.
 - **Timer só informativo:** pode ser escondido e não encerra nada.
 
+## Decisões da Fase 4
+
+### Segurança: o que a CSP cobre e o que não cobre
+
+Cabeçalhos em todas as rotas (`lib/security/csp.ts`): CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy` e `Cross-Origin-Opener-Policy`.
+
+**Limite honesto:** a CSP usa `script-src 'self' 'unsafe-inline'`. Testei uma política sem `unsafe-inline` (só `'self'` mais o hash do script de tema, com SRI ligado), e a página não hidratou. O App Router injeta scripts inline com o payload RSC em todo HTML. As alternativas não servem aqui:
+
+- **Nonce:** obriga renderização dinâmica em todas as páginas e é incompatível com o Partial Prerendering usado no projeto.
+- **Hash por página:** não acompanha o conteúdo transmitido em streaming.
+
+O que de fato protege contra XSS:
+
+- O React escapa todo texto.
+- A saída da IA nunca vira HTML, e não há `dangerouslySetInnerHTML` com dados (só o script de tema, que é estático).
+- `connect-src 'self'` impede que um script injetado envie dados, como a chave BYOK, para outro domínio via `fetch`.
+- `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` e `frame-ancestors 'none'` fecham os outros caminhos comuns.
+
+### Dados, impressão e acessibilidade
+
+- **Seus dados (Configurações):**
+  - Baixar todos os testes em JSON. A chave da API fica de fora de propósito.
+  - Apagar tudo: remove do `localStorage` e do `sessionStorage` todas as chaves com o prefixo `seo:` (sessões, preferências, tema e chave BYOK).
+- **Imprimir ou salvar PDF** no resultado: sempre no tema claro, em papel branco, sem navegação e com todas as revisões abertas.
+- **Acessibilidade verificada com axe** (WCAG 2.1 A/AA) nas telas principais, nos dois temas, nos testes E2E (`e2e/a11y.spec.ts`). Os mesmos testes falham se houver violação de CSP no console. axe não substitui o teste manual com leitor de tela; isso fica na lista do deploy.
+- **Telas de erro:** `error.tsx` e `global-error.tsx` não exibem a mensagem técnica (ela pode conter dados da sessão) e lembram que os dados continuam salvos.
+- **Movimento:** retorno da IA e gabarito entram com uma animação curta, desligada por `prefers-reduced-motion`.
+
 ## Próximos passos
 
-- Fase 4: acabamento, acessibilidade, CSP, impressão/exportação, apagar dados.
 - Fase 5: deploy na Vercel, checklist de produção, limites do plano gratuito do Gemini.

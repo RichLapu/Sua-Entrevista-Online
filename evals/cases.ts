@@ -8,6 +8,7 @@ const base = {
   difficulty: 'on_level',
   focus: 'mixed',
   language: 'pt-BR',
+  quizFeedback: 'end',
   timerMinutes: null,
 } as const
 

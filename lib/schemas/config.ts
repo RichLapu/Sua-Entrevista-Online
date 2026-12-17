@@ -36,6 +36,11 @@ export const FOCUSES = ['technical', 'behavioral', 'mixed'] as const
 export const Focus = z.enum(FOCUSES)
 export type Focus = z.infer<typeof Focus>
 
+/** No Quiz: mostrar a correção ao confirmar cada questão ou só no resultado. */
+export const QUIZ_FEEDBACK = ['immediate', 'end'] as const
+export const QuizFeedback = z.enum(QUIZ_FEEDBACK)
+export type QuizFeedback = z.infer<typeof QuizFeedback>
+
 export const LANGUAGES = ['pt-BR', 'en', 'es'] as const
 export const Language = z.enum(LANGUAGES)
 export type Language = z.infer<typeof Language>
@@ -66,6 +71,8 @@ export const TestConfig = z
     difficulty: Difficulty,
     focus: Focus,
     language: Language,
+    // Opcional na entrada: sessões salvas antes deste campo continuam válidas.
+    quizFeedback: QuizFeedback.default('immediate'),
     /** Timer opcional, em minutos para o teste inteiro. null = sem timer. */
     timerMinutes: z
       .number()
@@ -100,6 +107,7 @@ export function defaultConfig(mode: Mode = 'quiz'): Omit<TestConfig, 'role' | 'l
     difficulty: 'on_level',
     focus: 'mixed',
     language: 'pt-BR',
+    quizFeedback: 'immediate',
     timerMinutes: null,
   }
 }

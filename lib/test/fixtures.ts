@@ -12,6 +12,7 @@ export const quizConfig: TestConfig = {
   difficulty: 'on_level',
   focus: 'technical',
   language: 'pt-BR',
+  quizFeedback: 'immediate',
   timerMinutes: null,
 }
 

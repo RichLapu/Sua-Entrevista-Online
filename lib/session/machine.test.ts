@@ -10,7 +10,7 @@ import {
   quizConfig,
   quizQuestions,
 } from '@/lib/test/fixtures'
-import { canFinish, createSession, rehydrate, transition } from './machine'
+import { canFinish, createSession, transition } from './machine'
 import { gradeObjective, progress } from './selectors'
 
 const networkError: AppError = { code: 'network', message: 'Sem conexão.', retryable: true }
@@ -236,40 +236,6 @@ describe('entrevista', () => {
       now: NOW,
     })
     expect(s.status).toBe('evaluating')
-  })
-})
-
-describe('rehydrate', () => {
-  it('geração interrompida vira erro com retry', () => {
-    const s = rehydrate(createSession(quizConfig, 's1', NOW), later(1))
-    expect(s.status).toBe('error')
-    expect(s.error?.code).toBe('interrupted')
-    expect(transition(s, { type: 'RETRY_GENERATION', now: later(2) }).status).toBe('generating')
-  })
-
-  it('avaliação interrompida volta para in_progress sem perder a resposta', () => {
-    let s = startedInterview()
-    s = transition(s, {
-      type: 'ANSWER',
-      questionId: 'i1',
-      answer: { kind: 'text', text: 'abc' },
-      now: NOW,
-    })
-    s = transition(s, {
-      type: 'SUBMIT_FOR_EVALUATION',
-      questionId: 'i1',
-      target: 'answer',
-      now: NOW,
-    })
-    const r = rehydrate(s, later(1))
-    expect(r.status).toBe('in_progress')
-    expect(r.pending).toBeUndefined()
-    expect(r.items.i1?.answer).toEqual({ kind: 'text', text: 'abc' })
-  })
-
-  it('sessão estável não muda', () => {
-    const s = startedQuiz()
-    expect(rehydrate(s, later(9))).toBe(s)
   })
 })
 

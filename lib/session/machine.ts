@@ -21,6 +21,8 @@ import {
  *     error ──retry──▶ generating        in_progress ──finish──▶ completed
  *
  * "Configurando" acontece antes de existir sessão (formulário de setup).
+ * Ao recarregar a página em "generating" ou "evaluating", o hook (use-test-session)
+ * refaz a chamada pendente: nada se perde e não há estado intermediário extra.
  * O reducer é puro: recebe `now` nos eventos e nunca lê o relógio nem o storage.
  * Uma transição inválida devolve o MESMO objeto, o que permite detectá-la por identidade.
  */
@@ -32,6 +34,8 @@ export type SessionEvent =
   | { type: 'ANSWER_FOLLOW_UP'; questionId: string; answer: Answer; now: string }
   | { type: 'GO_TO'; index: number; now: string }
   | { type: 'SKIP'; questionId: string; now: string }
+  /** Quiz com correção imediata: confirma a resposta e revela o gabarito. */
+  | { type: 'CHECK_ANSWER'; questionId: string; now: string }
   | {
       type: 'SUBMIT_FOR_EVALUATION'
       questionId: string
@@ -89,8 +93,8 @@ function reduce(s: Session, e: SessionEvent): Session {
     case 'ANSWER': {
       if (s.status !== 'in_progress') return s
       const item = s.items[e.questionId]
-      // Resposta já avaliada fica congelada: a avaliação se refere a ela.
-      if (!item || item.evaluation) return s
+      // Resposta já avaliada (ou conferida no quiz) fica congelada.
+      if (!item || item.evaluation || isLocked(s, item)) return s
       return withItem(s, e.questionId, {
         ...item,
         answer: e.answer,
@@ -117,12 +121,20 @@ function reduce(s: Session, e: SessionEvent): Session {
     case 'SKIP': {
       if (s.status !== 'in_progress') return s
       const item = s.items[e.questionId]
-      if (!item || item.evaluation) return s
+      if (!item || item.evaluation || isLocked(s, item)) return s
       const index = s.questions.findIndex((q) => q.id === e.questionId)
       return {
         ...withItem(s, e.questionId, { ...item, skipped: true }),
         currentIndex: Math.min(index + 1, s.questions.length - 1),
       }
+    }
+
+    case 'CHECK_ANSWER': {
+      if (s.status !== 'in_progress' || s.config.mode !== 'quiz') return s
+      if (s.config.quizFeedback !== 'immediate') return s
+      const item = s.items[e.questionId]
+      if (!item || !isAnswered(item.answer) || item.submittedAt) return s
+      return withItem(s, e.questionId, { ...item, submittedAt: e.now })
     }
 
     case 'SUBMIT_FOR_EVALUATION': {
@@ -206,27 +218,30 @@ export function canFinish(s: Session): boolean {
   })
 }
 
+/** No quiz, uma resposta conferida não muda mais (o gabarito já foi mostrado). */
+export function isLocked(s: Session, item: ItemState): boolean {
+  return s.config.mode === 'quiz' && Boolean(item.submittedAt)
+}
+
 /**
- * Ao recarregar a página, uma requisição que estava em voo se perdeu.
- * Voltamos para um estado estável sem perder nada do que foi digitado.
+ * Nova sessão só com algumas questões de uma sessão anterior ("refazer as fracas").
+ * Não chama a IA: as questões já existem; respostas e avaliações começam do zero.
  */
-export function rehydrate(s: Session, now: string): Session {
-  if (s.status === 'generating') {
-    return {
-      ...s,
-      status: 'error',
-      updatedAt: now,
-      error: {
-        code: 'interrupted',
-        message: 'A geração foi interrompida. Tente de novo.',
-        retryable: true,
-      },
-    }
-  }
-  if (s.status === 'evaluating') {
-    return { ...s, status: 'in_progress', pending: undefined, updatedAt: now }
-  }
-  return s
+export function createRetrySession(
+  source: Session,
+  questionIds: string[],
+  id: string,
+  now: string,
+): Session | null {
+  const wanted = new Set(questionIds)
+  const questions = source.questions.filter((q) => wanted.has(q.id))
+  if (questions.length === 0) return null
+  const config = { ...source.config, questionCount: Math.max(questions.length, 3) }
+  return transition(createSession(config, id, now), {
+    type: 'GENERATION_SUCCEEDED',
+    questions,
+    now,
+  })
 }
 
 function withItem(s: Session, questionId: string, item: ItemState): Session {

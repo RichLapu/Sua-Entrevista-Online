@@ -23,6 +23,12 @@ export function SiteHeader() {
           >
             {t.nav.history}
           </Link>
+          <Link
+            href="/settings"
+            className="rounded-md px-2.5 py-1.5 text-sm text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
+          >
+            {t.nav.settings}
+          </Link>
           <ThemeToggle />
         </nav>
       </div>

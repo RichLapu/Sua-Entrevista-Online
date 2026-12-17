@@ -2,7 +2,7 @@
 
 Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualquer área), responda a um teste gerado pela IA e receba uma avaliação com feedback acionável.
 
-> Projeto de portfólio, em construção por fases. Fase atual: **2, IA**.
+> Projeto de portfólio, em construção por fases. Fase atual: **3, fluxo completo**.
 
 ## Princípios
 
@@ -26,16 +26,23 @@ Simulador de entrevistas de emprego com IA: escolha o nível e a vaga (de qualqu
 app/                    rotas (App Router)
   (marketing)/page.tsx  página inicial
   design/               guia visual vivo
+  setup/                montar o teste (vaga, nível, modo e ajustes opcionais)
+  test/[sessionId]      execução do teste (Quiz ou Entrevista)
+  results/[sessionId]   resultado que ensina
+  history/              histórico local
+  settings/             chave própria (BYOK) e privacidade
   api/generate          gera o teste (stateless)
   api/evaluate          avalia uma resposta aberta (stateless)
 components/
   layout/               cabeçalho, rodapé, troca de tema
+  setup/ test/ results/ history/ settings/   telas do fluxo
   ui/                   primitivos do design system
 lib/
   ai/                   AIProvider, GeminiProvider, prompts versionados, serviço, cliente HTTP
   server/               handlers das rotas, env, validação HTTP, rate limit best-effort
   schemas/              contratos Zod: TestConfig, Question, Answer, Evaluation, Session
-  session/              máquina de estados do teste (reducer puro) e seletores
+  session/              máquina de estados (reducer puro), seletores, cálculo do resultado, repositório
+  hooks/                useTestSession: liga máquina, storage e rotas de IA
   storage/              SessionStore sobre localStorage, com versão e migração
   i18n/                 textos da interface (pt-BR)
   design/               teste de contraste dos tokens
@@ -125,8 +132,18 @@ Sem armazenamento compartilhado (restrição do projeto), **não existe rate lim
 - **Tema sem flash:** script estático no `<head>` aplica `data-theme` antes da primeira pintura. Sem escolha salva, segue o sistema.
 - **Correção do Quiz no navegador:** o gabarito vem junto das questões (uma única chamada de IA por quiz). Quem abrir o DevTools consegue ver o gabarito; aceitável para uma ferramenta de autotreino.
 
+## Decisões da Fase 3
+
+- **Páginas estáticas, dados no navegador:** `/test/[id]` e `/results/[id]` são cascas estáticas; o id vem da URL no cliente e a sessão do `localStorage`. O servidor nunca recebe o teste para renderizar.
+- **Autosave a cada ação:** cada evento passa pelo reducer e é gravado na hora. Recarregar no meio de uma geração ou avaliação refaz a chamada pendente em vez de perder o estado.
+- **Correção do Quiz configurável:** "a cada questão" (padrão; a resposta conferida fica travada) ou "só no final".
+- **Entrevista só conclui com respostas avaliadas:** texto escrito e não enviado bloqueia a conclusão, com atalho para cada questão pendente. Questões sem resposta contam zero, com confirmação.
+- **Nota geral:** média de 0 a 10. Quiz: 10 por acerto. Entrevista: nota da resposta principal (o aprofundamento aparece à parte e não altera a média).
+- **"Refazer as fracas" não chama a IA:** cria uma sessão nova com as mesmas questões (erradas, sem resposta ou com nota abaixo de 6).
+- **Atalhos `[` e `]`** para mudar de questão, ignorados dentro da caixa de texto. Evitei `Alt + ←/→`, que é o "voltar" do navegador.
+- **Timer só informativo:** pode ser escondido e não encerra nada.
+
 ## Próximos passos
 
-- Fase 3: setup, execução (Quiz e Entrevista), resultado, histórico, retomar sessão.
 - Fase 4: acabamento, acessibilidade, CSP, impressão/exportação, apagar dados.
 - Fase 5: deploy na Vercel, checklist de produção, limites do plano gratuito do Gemini.

@@ -1,4 +1,11 @@
-import { type Answer, type ObjectiveQuestion, type Session, isAnswered } from '@/lib/schemas'
+import type { EvaluateRequest } from '@/lib/ai/contracts'
+import {
+  type Answer,
+  type ObjectiveQuestion,
+  type Session,
+  isAnswered,
+  isObjective,
+} from '@/lib/schemas'
 
 /** Correção objetiva, feita no navegador. null = sem resposta. */
 export function gradeObjective(q: ObjectiveQuestion, answer: Answer | undefined): boolean | null {
@@ -15,4 +22,28 @@ export function progress(s: Session): { answered: number; total: number } {
 
 export function currentQuestion(s: Session) {
   return s.questions[s.currentIndex]
+}
+
+/**
+ * Monta o pedido de /api/evaluate para a avaliação pendente. null se a sessão estiver
+ * inconsistente (ex.: questão objetiva ou resposta em branco), o que a UI trata como erro.
+ */
+export function evaluationInput(s: Session): EvaluateRequest | null {
+  if (!s.pending) return null
+  const question = s.questions.find((q) => q.id === s.pending?.questionId)
+  const item = s.pending && s.items[s.pending.questionId]
+  if (!question || !item || isObjective(question)) return null
+  if (item.answer?.kind !== 'text' || !isAnswered(item.answer)) return null
+
+  const context = { level: s.config.level, role: s.config.role, language: s.config.language }
+  if (s.pending.target === 'answer') return { context, question, answer: item.answer.text }
+
+  const f = item.followUp
+  if (!f || f.answer?.kind !== 'text' || !isAnswered(f.answer)) return null
+  return {
+    context,
+    question,
+    answer: item.answer.text,
+    followUp: { prompt: f.prompt, answer: f.answer.text },
+  }
 }

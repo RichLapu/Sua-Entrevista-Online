@@ -1,4 +1,5 @@
 import { type Level, type Mode, Session, type SessionStatus } from '@/lib/schemas'
+import { sessionScore } from '@/lib/session/results'
 import { KEY_PREFIX, type KeyValueStorage, isQuotaError, keysWithPrefix } from './kv'
 import { migrate } from './migrations'
 
@@ -16,6 +17,9 @@ export type SessionSummary = {
   level: Level
   mode: Mode
   status: SessionStatus
+  /** Nota geral de sessões concluídas; null nas demais. */
+  score: number | null
+  questionCount: number
   createdAt: string
   updatedAt: string
 }
@@ -88,6 +92,8 @@ export function createSessionStore(storage: KeyValueStorage | null): SessionStor
         level: s.config.level,
         mode: s.config.mode,
         status: s.status,
+        score: sessionScore(s),
+        questionCount: s.questions.length,
         createdAt: s.createdAt,
         updatedAt: s.updatedAt,
       })

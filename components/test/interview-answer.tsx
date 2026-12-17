@@ -54,13 +54,13 @@ export function InterviewAnswer({
       />
 
       {item.evaluation && (
-        <section className="rounded-lg border border-rule bg-surface p-5 sm:p-6">
+        <section className="animate-enter rounded-lg border border-rule bg-surface p-5 sm:p-6">
           <EvaluationView evaluation={item.evaluation} />
         </section>
       )}
 
       {followUp && (
-        <section className="flex flex-col gap-5 border-l-[3px] border-accent pl-5">
+        <section className="animate-enter flex flex-col gap-5 border-l-[3px] border-accent pl-5">
           <div>
             <p className="text-xs font-semibold tracking-[0.08em] text-accent uppercase">
               {t.test.followUpTitle}

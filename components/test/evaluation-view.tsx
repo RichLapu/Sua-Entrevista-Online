@@ -33,7 +33,8 @@ export function EvaluationView({
         {RUBRIC_CRITERIA.map((key) => (
           <div key={key} className="contents">
             <dt className="text-ink-2">{t.rubric[key]}</dt>
-            <dd className="flex items-center gap-1" aria-label={`${evaluation.rubric[key]} de 5`}>
+            <dd className="flex items-center gap-1">
+              <span className="sr-only">{`${evaluation.rubric[key]} de 5`}</span>
               {Array.from({ length: 5 }, (_, i) => (
                 <span
                   key={i}

@@ -80,3 +80,14 @@ describe.each([
 it('os dois blocos do tema escuro são idênticos', () => {
   expect(darkSystem).toEqual(darkForced)
 })
+
+describe('impressão', () => {
+  const print = tokensIn(blockAfter('html:root:root'))
+  it('define todos os tokens do tema claro', () => {
+    expect(Object.keys(print).sort()).toEqual(Object.keys(light).sort())
+  })
+  it('mantém texto em AA sobre papel branco', () => {
+    for (const fg of ['ink', 'ink-2', 'ink-3', 'accent', 'success', 'danger', 'warning'])
+      expect(contrast(print[fg]!, print.paper!), fg).toBeGreaterThanOrEqual(4.5)
+  })
+})

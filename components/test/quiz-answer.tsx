@@ -114,7 +114,10 @@ export function QuizAnswer({
       {revealed && (
         <div
           role="status"
-          className={cn('border-l-[3px] pl-4', correct ? 'border-success' : 'border-danger')}
+          className={cn(
+            'animate-enter border-l-[3px] pl-4',
+            correct ? 'border-success' : 'border-danger',
+          )}
         >
           <p className={cn('text-sm font-semibold', correct ? 'text-success' : 'text-danger')}>
             {correct ? t.test.correct : t.test.incorrect}

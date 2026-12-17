@@ -10,7 +10,16 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-1 sm:text-right">
           <p>
-            {t.footer.createdBy} <span className="font-semibold text-ink-2">{t.footer.author}</span>
+            {t.footer.createdBy}{' '}
+            <a
+              href={t.footer.authorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-ink-2 underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-current"
+            >
+              {t.footer.author}
+              <span className="sr-only"> {t.footer.opensInNewTab}</span>
+            </a>
           </p>
           <p>{t.footer.rights}</p>
         </div>

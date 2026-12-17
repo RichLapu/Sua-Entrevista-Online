@@ -16,6 +16,7 @@ export const ptBR = {
     home: 'Início',
     history: 'Histórico',
     settings: 'Configurações',
+    settingsShort: 'Ajustes',
     primary: 'Navegação principal',
   },
   home: {
@@ -28,6 +29,19 @@ export const ptBR = {
       { title: 'Do estágio ao lead', body: 'A dificuldade acompanha o nível.' },
       { title: 'Fica com você', body: 'Nada é salvo no servidor.' },
     ],
+  },
+  notFound: {
+    eyebrow: 'Página não encontrada',
+    title: 'Essa página não existe, ou ainda não existe.',
+    body: 'Se você chegou aqui por um link de teste antigo, ele pode ter sido apagado do histórico deste navegador.',
+    back: 'Voltar ao início',
+  },
+  crash: {
+    eyebrow: 'Algo quebrou',
+    title: 'Esta tela travou, mas seus dados estão salvos.',
+    body: 'Seus testes ficam guardados neste navegador e continuam lá. Tente de novo; se persistir, volte ao início.',
+    retry: 'Tentar de novo',
+    back: 'Voltar ao início',
   },
   theme: {
     label: 'Tema',
@@ -272,6 +286,8 @@ export const ptBR = {
     correctAnswer: 'Resposta correta',
     explanation: 'Por quê',
     actions: 'Próximos passos',
+    print: 'Imprimir ou salvar PDF',
+    completedOn: (date: string) => `Teste concluído em ${date}.`,
     retryFailed: 'Não foi possível criar o novo teste neste navegador.',
     pointsFor: (n: number) => `nota ${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
   },
@@ -307,6 +323,16 @@ export const ptBR = {
     byokInvalid: 'Isso não parece uma chave do Gemini. Confira e cole de novo.',
     byokPrivacy:
       'A chave fica só neste navegador e é enviada ao nosso servidor apenas para repassar ao Google em cada chamada. Ela não é gravada nem registrada em log. Qualquer pessoa com acesso a este navegador pode usá-la; remova em computadores compartilhados.',
+    dataTitle: 'Seus dados',
+    dataLede: 'Tudo fica neste navegador. Leve uma cópia ou apague quando quiser.',
+    export: 'Baixar meus testes (JSON)',
+    exportHint: 'Inclui testes, respostas e avaliações. A chave da API não entra no arquivo.',
+    exportEmpty: 'Ainda não há testes para baixar.',
+    clear: 'Apagar todos os dados',
+    clearHint: 'Remove testes, histórico, preferências, tema e a chave da API deste navegador.',
+    clearConfirm: 'Apagar tudo? Não dá para desfazer.',
+    clearYes: 'Sim, apagar tudo',
+    cleared: 'Pronto. Nada do Sua Entrevista Online ficou neste navegador.',
     privacyTitle: 'Sobre os seus dados',
     privacyBody: [
       'Testes, respostas e histórico ficam no armazenamento deste navegador. Nosso servidor não guarda nada entre uma chamada e outra.',

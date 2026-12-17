@@ -2,18 +2,17 @@
 
 import { useSyncExternalStore } from 'react'
 import { t } from '@/lib/i18n'
-import { THEME_KEY, type Theme, applyTheme, readTheme } from '@/lib/theme'
+import { THEME_CHANGE_EVENT, THEME_KEY, type Theme, applyTheme, readTheme } from '@/lib/theme'
 
-const CHANGE_EVENT = 'seo:theme-change'
 const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' }
 
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => e.key === THEME_KEY && onChange()
   window.addEventListener('storage', onStorage)
-  window.addEventListener(CHANGE_EVENT, onChange)
+  window.addEventListener(THEME_CHANGE_EVENT, onChange)
   return () => {
     window.removeEventListener('storage', onStorage)
-    window.removeEventListener(CHANGE_EVENT, onChange)
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange)
   }
 }
 
@@ -27,7 +26,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => {
         applyTheme(NEXT[theme])
-        window.dispatchEvent(new Event(CHANGE_EVENT))
+        window.dispatchEvent(new Event(THEME_CHANGE_EVENT))
       }}
       aria-label={t.theme.switchTo(name)}
       className="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm text-ink-2 transition-colors hover:bg-sunken hover:text-ink"

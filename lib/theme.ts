@@ -1,10 +1,12 @@
 export const THEME_KEY = 'seo:theme'
+/** Avisa os componentes da mesma aba que o tema mudou (o evento "storage" só chega às outras). */
+export const THEME_CHANGE_EVENT = 'seo:theme-change'
 export const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
 
 /**
  * Roda no <head>, antes da primeira pintura, para evitar o flash do tema errado.
- * String estática (sem dados do usuário): na Fase 4 ela entra na CSP por hash.
+ * String estática, sem dados do usuário (ver lib/security/csp.ts).
  */
 export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`
 

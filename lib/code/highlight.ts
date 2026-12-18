@@ -276,3 +276,16 @@ export function highlight(code: string, language: string): Token[] {
   }
   return tokens
 }
+
+/** Quebra os tokens por linha, para numerar e alinhar cada linha com o campo de texto. */
+export function toLines(tokens: Token[]): Token[][] {
+  const lines: Token[][] = [[]]
+  for (const token of tokens) {
+    const parts = token.text.split('\n')
+    parts.forEach((text, i) => {
+      if (i > 0) lines.push([])
+      if (text) lines.at(-1)!.push({ type: token.type, text })
+    })
+  }
+  return lines
+}

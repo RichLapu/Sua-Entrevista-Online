@@ -11,7 +11,7 @@ import {
 import { interviewConfig, interviewQuestions, quizConfig } from '@/lib/test/fixtures'
 import type { EvaluateRequest } from './contracts'
 import { AIError } from './errors'
-import { MAX_ATTEMPTS, evaluateAnswer, generateTest } from './service'
+import { MAX_ATTEMPTS, evaluateAnswer, generateTest, normalizeStar } from './service'
 
 const config: TestConfig = { ...quizConfig, questionCount: 3 }
 const validQuiz = rawGeneration([
@@ -168,5 +168,38 @@ describe('evaluateAnswer', () => {
     const provider = new FakeProvider([bad, rawEvaluation()])
     await evaluateAnswer(provider, input)
     expect(provider.calls[1]!.messages[2]!.text).toContain('rubric.correctness')
+  })
+})
+
+describe('STAR na avaliação', () => {
+  const star = [
+    { part: 'result', status: 'missing', note: 'Não disse como terminou.' },
+    { part: 'situation', status: 'present', note: 'Contexto claro.' },
+    { part: 'situation', status: 'partial', note: 'Repetido.' },
+    { part: 'action', status: 'partial', note: 'Ação vaga.' },
+  ]
+  const behavioral = interviewQuestions.find((q) => q.type === 'behavioral')
+  const open = interviewQuestions.find((q) => q.type === 'situational')
+  if (behavioral?.type !== 'behavioral' || open?.type !== 'situational') throw new Error('fixture')
+  const context = { level: 'junior', role: 'Enfermeiro', language: 'pt-BR' } as const
+
+  it('ordena as partes e descarta repetidas', () => {
+    expect(normalizeStar(star as never).map((s) => `${s.part}:${s.status}`)).toEqual([
+      'situation:present',
+      'action:partial',
+      'result:missing',
+    ])
+  })
+
+  it('mantém o STAR só em comportamentais', async () => {
+    const provider = new FakeProvider([rawEvaluation({ star }), rawEvaluation({ star })])
+    const onBehavioral = await evaluateAnswer(provider, {
+      context,
+      question: behavioral,
+      answer: 'Uma vez...',
+    })
+    const onOpen = await evaluateAnswer(provider, { context, question: open, answer: 'Faço...' })
+    expect(onBehavioral.star).toHaveLength(3)
+    expect(onOpen.star).toEqual([])
   })
 })

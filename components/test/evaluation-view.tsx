@@ -1,5 +1,5 @@
 import { t } from '@/lib/i18n'
-import { type Evaluation, RUBRIC_CRITERIA } from '@/lib/schemas'
+import { type Evaluation, RUBRIC_CRITERIA, type StarItem } from '@/lib/schemas'
 import { cn } from '@/lib/utils/cn'
 
 /**
@@ -61,11 +61,22 @@ export function EvaluationView({
         />
       )}
 
-      <details className="group rounded-md border border-rule bg-paper">
-        <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold">
-          {t.evaluation.reference}
+      {evaluation.star.length > 0 && <StarBreakdown items={evaluation.star} />}
+
+      <details className="group rounded-lg border border-accent/40 bg-accent-soft/30 open:bg-accent-soft/40">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="flex items-center gap-2 text-sm font-semibold text-accent">
+              <span aria-hidden>✦</span>
+              {t.evaluation.reference}
+            </span>
+            <span className="mt-0.5 block text-xs text-ink-2">{t.evaluation.referenceHint}</span>
+          </span>
+          <span aria-hidden className="text-accent transition-transform group-open:rotate-45">
+            +
+          </span>
         </summary>
-        <p className="border-t border-rule px-4 py-3 text-sm whitespace-pre-line text-ink-2">
+        <p className="border-t border-accent/30 px-4 py-4 text-sm leading-relaxed whitespace-pre-line text-ink">
           {evaluation.referenceAnswer}
         </p>
       </details>
@@ -88,6 +99,45 @@ export function EvaluationView({
         </div>
       )}
     </div>
+  )
+}
+
+const STATUS_STYLE: Record<StarItem['status'], { icon: string; className: string }> = {
+  present: { icon: '✓', className: 'border-success/50 bg-success-soft text-success' },
+  partial: { icon: '◐', className: 'border-warning/50 bg-warning-soft text-warning' },
+  missing: { icon: '✕', className: 'border-danger/50 bg-danger-soft text-danger' },
+}
+
+/** O que a resposta comportamental contou de cada parte do STAR. */
+function StarBreakdown({ items }: { items: StarItem[] }) {
+  return (
+    <section aria-label={t.evaluation.star.title}>
+      <p className="text-sm font-semibold">{t.evaluation.star.title}</p>
+      <p className="text-xs text-ink-3">{t.evaluation.star.hint}</p>
+      <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+        {items.map((item) => {
+          const style = STATUS_STYLE[item.status]
+          return (
+            <li key={item.part} className="flex gap-3 rounded-md border border-rule bg-surface p-3">
+              <span
+                aria-hidden
+                className={cn(
+                  'grid size-7 shrink-0 place-items-center rounded-full border text-sm font-bold',
+                  style.className,
+                )}
+              >
+                {style.icon}
+              </span>
+              <span className="text-sm">
+                <span className="font-semibold">{t.evaluation.star.parts[item.part]}</span>
+                <span className="text-ink-3"> · {t.evaluation.star.status[item.status]}</span>
+                {item.note && <span className="mt-0.5 block text-ink-2">{item.note}</span>}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 

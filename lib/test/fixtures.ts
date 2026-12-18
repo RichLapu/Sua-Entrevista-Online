@@ -86,6 +86,7 @@ export function evaluation(overrides: Partial<Evaluation> = {}): Evaluation {
     strengths: ['Prioriza pela gravidade'],
     improvements: ['Citar um protocolo de triagem'],
     referenceAnswer: 'Avalio rapidamente a gravidade de cada chamado...',
+    star: [],
     studyTopics: ['Classificação de risco'],
     followUpQuestion: null,
     ...overrides,

@@ -166,7 +166,8 @@ export const ptBR = {
     personalizeHint: 'Cole o anúncio e, se quiser, seu currículo. As perguntas saem sob medida.',
     personalizeFilled: (n: number) => (n === 1 ? '1 texto colado' : `${n} textos colados`),
     postingLabel: 'Anúncio da vaga',
-    postingHint: 'Requisitos, responsabilidades, ferramentas. As perguntas vão cobrir o que ele pede.',
+    postingHint:
+      'Requisitos, responsabilidades, ferramentas. As perguntas vão cobrir o que ele pede.',
     postingPlaceholder: 'Cole aqui o texto do anúncio',
     resumeLabel: 'Seu currículo',
     resumeHint:
@@ -279,7 +280,15 @@ export const ptBR = {
     outOf: 'de 10',
     strengths: 'O que funcionou',
     improvements: 'Para melhorar',
-    reference: 'Ver resposta de referência',
+    reference: 'Ver a resposta nota 10',
+    referenceHint:
+      'Como um candidato excelente deste nível responderia. Tente reescrever a sua antes de abrir.',
+    star: {
+      title: 'Roteiro STAR',
+      hint: 'Situação, Tarefa, Ação e Resultado: o que uma boa resposta comportamental conta.',
+      parts: { situation: 'Situação', task: 'Tarefa', action: 'Ação', result: 'Resultado' },
+      status: { present: 'Contou bem', partial: 'Citou de leve', missing: 'Faltou' },
+    },
     study: 'Para estudar',
   },
   results: {

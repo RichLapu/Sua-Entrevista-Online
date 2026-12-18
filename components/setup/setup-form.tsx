@@ -340,9 +340,7 @@ function PastedField({
             onChange={(e) => onChange(e.target.value)}
           />
           {value.length > 0 && (
-            <p className="mt-1 text-right text-xs text-ink-3">
-              {t.setup.charsLeft(left)}
-            </p>
+            <p className="mt-1 text-right text-xs text-ink-3">{t.setup.charsLeft(left)}</p>
           )}
         </div>
       )}

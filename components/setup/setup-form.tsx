@@ -5,7 +5,7 @@ import { type FormEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { ChoiceList, Segmented } from '@/components/ui/choice'
-import { Field, Input } from '@/components/ui/field'
+import { Field, Input, Textarea } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
 import { t } from '@/lib/i18n'
 import {
@@ -44,6 +44,7 @@ export function SetupForm() {
     role?: string
     level?: string
     types?: string
+    context?: string
     form?: string
   }>({})
   const [submitting, setSubmitting] = useState(false)
@@ -73,6 +74,8 @@ export function SetupForm() {
         role: paths.has('role') ? t.setup.errors.role : undefined,
         level: paths.has('level') ? t.setup.errors.level : undefined,
         types: paths.has('questionTypes') ? t.setup.errors.types : undefined,
+        context:
+          paths.has('jobPosting') || paths.has('resume') ? t.setup.errors.context : undefined,
         form: t.setup.errors.generic,
       })
       return
@@ -112,6 +115,12 @@ export function SetupForm() {
             ))}
           </div>
         </div>
+        <Personalize
+          jobPosting={draft.jobPosting ?? ''}
+          resume={draft.resume ?? ''}
+          error={errors.context}
+          onChange={update}
+        />
       </Step>
 
       <Step n={2}>
@@ -238,6 +247,106 @@ export function SetupForm() {
         </div>
       </div>
     </form>
+  )
+}
+
+/** Anúncio e currículo colados: opcionais, recolhidos para não pesar no caminho rápido. */
+function Personalize({
+  jobPosting,
+  resume,
+  error,
+  onChange,
+}: {
+  jobPosting: string
+  resume: string
+  error?: string
+  onChange: (patch: Partial<Draft>) => void
+}) {
+  const filled = [jobPosting, resume].filter((s) => s.trim()).length
+  return (
+    <details
+      className="group mt-6 rounded-lg border border-rule bg-surface/60 open:border-rule-strong"
+      open={filled > 0 || Boolean(error)}
+    >
+      <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <span aria-hidden className="text-accent">
+              ✦
+            </span>
+            {t.setup.personalize}
+            {filled > 0 && (
+              <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">
+                {t.setup.personalizeFilled(filled)}
+              </span>
+            )}
+          </span>
+          <span className="block text-sm text-ink-2">{t.setup.personalizeHint}</span>
+        </span>
+        <span aria-hidden className="text-ink-3 transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="grid gap-6 border-t border-rule px-4 py-5">
+        <PastedField
+          label={t.setup.postingLabel}
+          hint={t.setup.postingHint}
+          placeholder={t.setup.postingPlaceholder}
+          name="jobPosting"
+          value={jobPosting}
+          onChange={(v) => onChange({ jobPosting: v })}
+        />
+        <PastedField
+          label={t.setup.resumeLabel}
+          hint={t.setup.resumeHint}
+          placeholder={t.setup.resumePlaceholder}
+          name="resume"
+          value={resume}
+          onChange={(v) => onChange({ resume: v })}
+        />
+        {error && <p className="text-sm text-danger">{error}</p>}
+      </div>
+    </details>
+  )
+}
+
+function PastedField({
+  label,
+  hint,
+  placeholder,
+  name,
+  value,
+  onChange,
+}: {
+  label: string
+  hint: string
+  placeholder: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  const left = LIMITS.contextMax - value.length
+  return (
+    <Field label={label} hint={hint}>
+      {(props) => (
+        <div>
+          <Textarea
+            {...props}
+            name={name}
+            value={value}
+            maxLength={LIMITS.contextMax}
+            placeholder={placeholder}
+            className="min-h-32 text-sm"
+            onChange={(e) => onChange(e.target.value)}
+          />
+          {value.length > 0 && (
+            <p className="mt-1 text-right text-xs text-ink-3">
+              {t.setup.charsLeft(left)}
+            </p>
+          )}
+        </div>
+      )}
+    </Field>
   )
 }
 

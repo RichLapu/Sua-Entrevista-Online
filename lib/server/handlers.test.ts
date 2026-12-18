@@ -74,7 +74,7 @@ describe('POST /api/generate', () => {
   it.each([
     ['corpo inválido', post({ config: { ...config, role: '' } })],
     ['JSON quebrado', post('{nope')],
-    ['corpo grande demais', post({ config, padding: 'x'.repeat(5000) })],
+    ['corpo grande demais', post({ config, padding: 'x'.repeat(40_000) })],
     ['outra origem', post({ config }, { origin: 'https://malicioso.example' })],
     ['requisição cross-site', post({ config }, { 'sec-fetch-site': 'cross-site' })],
   ])('rejeita %s com 400 sem chamar a IA', async (_name, request) => {

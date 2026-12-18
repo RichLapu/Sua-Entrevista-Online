@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { Button, ButtonLink } from '@/components/ui/button'
+import { ScoreRing } from '@/components/ui/score-ring'
 import { locale, t } from '@/lib/i18n'
 import { getSessionRepository } from '@/lib/session/repository'
 import type { SessionSummary } from '@/lib/storage/session-store'
@@ -28,7 +29,7 @@ export function HistoryList() {
     )
   }
   return (
-    <ul className="flex flex-col border-t border-rule">
+    <ul className="flex flex-col gap-3">
       {sessions.map((s) => (
         <HistoryRow key={s.id} summary={s} onRemove={() => repo.remove(s.id)} />
       ))}
@@ -43,14 +44,12 @@ function HistoryRow({ summary: s, onRemove }: { summary: SessionSummary; onRemov
   const status = completed ? null : s.status === 'error' ? t.history.failed : t.history.inProgress
 
   return (
-    <li className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-rule py-4">
-      <div className="w-14 shrink-0 font-display text-2xl font-semibold tabular-nums">
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-rule bg-surface p-4 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-rule-strong sm:px-5">
+      <div className="grid w-12 shrink-0 place-items-center">
         {s.score !== null ? (
-          <span className={s.score >= 6 ? 'text-ink' : 'text-accent'}>
-            {t.common.score(s.score)}
-          </span>
+          <ScoreRing score={s.score} size="sm" />
         ) : (
-          <span className="text-ink-3" aria-hidden>
+          <span className="font-display text-2xl text-ink-3" aria-hidden>
             —
           </span>
         )}

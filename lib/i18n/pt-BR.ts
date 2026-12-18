@@ -279,7 +279,7 @@ export const ptBR = {
       metricsHint: 'Calculado só sobre o trecho ditado, aqui no navegador.',
       time: 'Tempo falando',
       pace: 'Ritmo',
-      wpm: (n: number) => `${n} palavras/min`,
+      wpmUnit: 'palavras/min',
       paceLabel: {
         slow: 'Devagar: tente um pouco mais de ritmo',
         good: 'Ritmo bom para entrevista',

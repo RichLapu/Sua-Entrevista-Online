@@ -7,6 +7,8 @@ import { StateMessage } from '@/components/test/state-message'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
 import { CodeBlock } from '@/components/ui/code-block'
+import { ScoreBar } from '@/components/ui/score-bar'
+import { ScoreRing } from '@/components/ui/score-ring'
 import { useTestSession } from '@/lib/hooks/use-test-session'
 import { locale, t } from '@/lib/i18n'
 import type { Answer, Question, Session } from '@/lib/schemas'
@@ -66,21 +68,27 @@ function Results({ session }: { session: Session }) {
 
   return (
     <div className="mx-auto flex w-full max-w-page flex-col gap-14 px-5 py-12 sm:px-8 lg:py-16">
-      <header className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-end">
+      <header className="relative isolate grid gap-8 overflow-hidden rounded-lg border border-rule bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_20rem] lg:items-center print:border-0 print:p-0">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(520px_320px_at_12%_20%,var(--glow),transparent_70%)] print:hidden"
+        />
         <div>
           <p className="text-sm text-ink-2">
             <span className="font-semibold text-ink">{config.role}</span> ·{' '}
             {t.levels[config.level].label} · {t.modes[config.mode].label}
           </p>
           <h1 className="sr-only">{t.results.title}</h1>
-          <p className="mt-4 flex items-baseline gap-3">
-            <span className="font-display text-7xl leading-none font-semibold text-accent tabular-nums">
-              {t.common.score(results.score)}
-            </span>
-            <span className="text-lg text-ink-2">{t.results.outOf}</span>
-          </p>
-          <p className="mt-5 max-w-prose text-lg">{t.results.verdict(results.score)}</p>
-          <p className="mt-2 text-sm text-ink-2">
+          <div className="mt-5 flex flex-wrap items-center gap-6">
+            <ScoreRing score={results.score} size="lg" />
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="text-sm text-ink-3">{t.results.outOf}</p>
+              <p className="mt-1 max-w-prose font-display text-xl leading-snug font-semibold sm:text-2xl">
+                {t.results.verdict(results.score)}
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-ink-2">
             {quiz
               ? t.results.correctCount(correct, results.total)
               : t.results.answered(results.answered, results.total)}
@@ -133,8 +141,11 @@ function Results({ session }: { session: Session }) {
         </section>
       </header>
 
-      <div className="grid gap-12 lg:grid-cols-2">
-        <section aria-labelledby="competencies">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section
+          aria-labelledby="competencies"
+          className="rounded-lg border border-rule bg-surface p-6 print:border-0 print:p-0"
+        >
           <h2 id="competencies" className="text-xl font-semibold">
             {t.results.competencies}
           </h2>
@@ -145,18 +156,16 @@ function Results({ session }: { session: Session }) {
                   <span>{c.name}</span>
                   <span className="text-ink-2 tabular-nums">{t.common.score(c.score)}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-rule" aria-hidden>
-                  <div
-                    className={cn('h-full rounded-full', c.score >= 6 ? 'bg-ink' : 'bg-accent')}
-                    style={{ width: `${c.score * 10}%` }}
-                  />
-                </div>
+                <ScoreBar value={c.score} max={10} />
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="study">
+        <section
+          aria-labelledby="study"
+          className="rounded-lg border border-rule bg-surface p-6 print:border-0 print:p-0"
+        >
           <h2 id="study" className="text-xl font-semibold">
             {t.results.study}
           </h2>

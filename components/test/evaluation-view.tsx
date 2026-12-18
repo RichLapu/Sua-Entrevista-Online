@@ -1,3 +1,5 @@
+import { ScoreBar } from '@/components/ui/score-bar'
+import { ScoreRing } from '@/components/ui/score-ring'
 import { t } from '@/lib/i18n'
 import { type Evaluation, RUBRIC_CRITERIA, type StarItem } from '@/lib/schemas'
 import { cn } from '@/lib/utils/cn'
@@ -15,36 +17,21 @@ export function EvaluationView({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-baseline gap-3">
-        <span
-          className={cn(
-            'font-display font-semibold text-accent',
-            compact ? 'text-3xl' : 'text-4xl',
-          )}
-        >
-          {t.common.score(evaluation.score)}
-        </span>
-        <span className="text-sm text-ink-2">
-          {t.evaluation.outOf}. {evaluation.summary}
-        </span>
+      <div className="flex items-center gap-4">
+        <ScoreRing score={evaluation.score} size={compact ? 'sm' : 'md'} />
+        <p className="text-sm text-ink-2">
+          <span className="sr-only">{t.evaluation.outOf}. </span>
+          {evaluation.summary}
+        </p>
       </div>
 
-      <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-sm">
+      <dl className="grid max-w-md grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2.5 text-sm">
         {RUBRIC_CRITERIA.map((key) => (
           <div key={key} className="contents">
             <dt className="text-ink-2">{t.rubric[key]}</dt>
-            <dd className="flex items-center gap-1">
+            <dd className="flex items-center">
               <span className="sr-only">{`${evaluation.rubric[key]} de 5`}</span>
-              {Array.from({ length: 5 }, (_, i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className={cn(
-                    'h-2 w-4 rounded-[1px]',
-                    i < evaluation.rubric[key] ? 'bg-ink' : 'bg-rule',
-                  )}
-                />
-              ))}
+              <ScoreBar value={evaluation.rubric[key]} max={5} className="w-28 sm:w-36" />
             </dd>
           </div>
         ))}

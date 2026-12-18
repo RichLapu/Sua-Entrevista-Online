@@ -376,8 +376,9 @@ function SpeechSummary({ metrics }: { metrics: ReturnType<typeof speechMetrics> 
         </div>
         <div>
           <dt className="text-xs text-ink-3">{t.test.voice.pace}</dt>
-          <dd className="font-display text-xl font-bold">
-            {t.test.voice.wpm(metrics.wordsPerMinute)}
+          <dd className="font-display text-xl font-bold tabular-nums">
+            {metrics.wordsPerMinute}{' '}
+            <span className="font-sans text-xs font-normal text-ink-3">{t.test.voice.wpmUnit}</span>
           </dd>
           <dd className={cn('text-xs', paceTone)}>{t.test.voice.paceLabel[metrics.pace]}</dd>
         </div>

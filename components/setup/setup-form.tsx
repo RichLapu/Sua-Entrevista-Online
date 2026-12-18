@@ -351,8 +351,11 @@ function PastedField({
 /** Passo numerado: o número fica na margem, como num caderno. */
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 sm:grid-cols-[2.5rem_1fr] sm:gap-4">
-      <span aria-hidden className="font-display text-2xl leading-none text-accent sm:pt-0.5">
+    <section className="grid gap-3 sm:grid-cols-[2.75rem_1fr] sm:gap-4">
+      <span
+        aria-hidden
+        className="grid size-9 place-items-center rounded-full border border-accent/50 bg-accent-soft font-display text-base font-bold text-accent shadow-[0_0_18px_-4px_var(--glow-strong)]"
+      >
         {n}
       </span>
       <div>{children}</div>

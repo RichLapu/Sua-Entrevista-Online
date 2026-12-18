@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { QUESTION_TYPES } from '@/lib/schemas'
+import { QUESTION_TYPES, STAR_PARTS, STAR_STATUSES } from '@/lib/schemas'
 
 /**
  * Formato que pedimos ao modelo. É "achatado" de propósito: o suporte do Gemini a unions
@@ -68,7 +68,23 @@ export const RawEvaluation = z.object({
   summary: text(600, 'Veredito em 1 ou 2 frases, direto.'),
   strengths: z.array(text(400, 'Ponto forte específico desta resposta.')).max(4),
   improvements: z.array(text(400, 'O que faltou ou o que mudar, de forma acionável.')).max(4),
-  referenceAnswer: text(2500, 'Resposta de referência concisa ou direção concreta de estudo.'),
+  referenceAnswer: text(
+    2500,
+    'Resposta ideal: como um candidato excelente deste nível responderia, em primeira pessoa e no tom falado de uma entrevista, com 80 a 180 palavras.',
+  ),
+  star: z
+    .array(
+      z.object({
+        part: z.enum(STAR_PARTS).describe('Parte do STAR.'),
+        status: z
+          .enum(STAR_STATUSES)
+          .describe('present: contou bem; partial: citou de leve; missing: faltou.'),
+        note: text(240, 'Uma frase sobre esta parte na resposta do candidato.'),
+      }),
+    )
+    .describe(
+      'Só para questões behavioral: exatamente 4 itens, um por parte, na ordem situation, task, action, result. Vazio nos outros tipos.',
+    ),
   studyTopics: z.array(text(120, 'Tema para estudar.')).max(5),
   followUpQuestion: text(600, 'Pergunta de aprofundamento, ou null se não for útil.').nullable(),
 })

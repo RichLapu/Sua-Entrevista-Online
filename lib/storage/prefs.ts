@@ -15,9 +15,13 @@ export function readLastConfig(): TestConfig | null {
   }
 }
 
+/** Anúncio e currículo valem só para aquele teste: não voltam preenchidos no próximo. */
 export function saveLastConfig(config: TestConfig) {
+  const rest: TestConfig = { ...config }
+  delete rest.jobPosting
+  delete rest.resume
   try {
-    browserStorage('local')?.setItem(LAST_CONFIG_KEY, JSON.stringify(config))
+    browserStorage('local')?.setItem(LAST_CONFIG_KEY, JSON.stringify(rest))
   } catch {
     // Preferência é conveniência: falhar aqui não atrapalha nada.
   }

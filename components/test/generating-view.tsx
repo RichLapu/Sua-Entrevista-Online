@@ -19,13 +19,24 @@ export function GeneratingView({ config }: { config: TestConfig }) {
 
   return (
     <div className="mx-auto max-w-prose px-5 py-16 sm:px-8 lg:py-24" aria-busy>
+      {/* Brasa respirando: só visual. */}
+      <div aria-hidden className="relative mb-10 size-16">
+        <span className="absolute inset-0 animate-breathe rounded-full bg-[radial-gradient(circle,var(--glow-strong),transparent_70%)]" />
+        <span className="absolute inset-5 rounded-full bg-accent shadow-[0_0_24px_var(--glow-strong)]" />
+      </div>
       <p className="text-xs font-semibold tracking-[0.08em] text-accent uppercase">
         {t.modes[config.mode].label} · {t.history.questions(config.questionCount)}
       </p>
-      <h1 className="mt-3 font-display text-3xl leading-tight font-medium" role="status">
+      <h1 className="mt-3 font-display text-3xl leading-tight font-bold sm:text-4xl" role="status">
         {t.test.generating(config.role, t.levels[config.level].label)}
       </h1>
-      <ol className="mt-10 flex flex-col gap-4">
+      <div aria-hidden className="mt-8 h-1 overflow-hidden rounded-full bg-sunken">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-accent/40 to-accent transition-[width] duration-700"
+          style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+        />
+      </div>
+      <ol className="mt-8 flex flex-col gap-4">
         {steps.map((label, i) => (
           <li
             key={label}
@@ -37,10 +48,22 @@ export function GeneratingView({ config }: { config: TestConfig }) {
             <span
               aria-hidden
               className={cn(
-                'h-px w-6 transition-all duration-500',
-                i < step ? 'bg-ink-2' : i === step ? 'w-10 bg-accent' : 'bg-rule',
+                'grid size-6 shrink-0 place-items-center rounded-full border text-xs transition-colors duration-500',
+                i < step
+                  ? 'border-accent bg-accent text-on-accent'
+                  : i === step
+                    ? 'border-accent text-accent'
+                    : 'border-rule text-ink-3',
               )}
-            />
+            >
+              {i < step ? (
+                '✓'
+              ) : i === step ? (
+                <span className="size-2 animate-ping rounded-full bg-accent" />
+              ) : (
+                i + 1
+              )}
+            </span>
             {label}
           </li>
         ))}

@@ -2,7 +2,7 @@ import type { TestConfig } from '@/lib/schemas'
 import { DATA_SAFETY_RULE, LANGUAGE_NAMES, LEVEL_GUIDE, delimit } from './shared'
 
 /** Suba a versão ao mudar o texto do prompt; ela é registrada no script de avaliação. */
-export const GENERATE_PROMPT_VERSION = 'generate@1'
+export const GENERATE_PROMPT_VERSION = 'generate@2'
 
 const DIFFICULTY_TEXT: Record<TestConfig['difficulty'], string> = {
   easier: 'um pouco abaixo do esperado para o nível (aquecimento)',
@@ -31,6 +31,8 @@ Regras de conteúdo:
 8. Comportamental: peça uma experiência real que possa ser contada no formato STAR (situação, tarefa, ação, resultado). Para estágio, aceite experiências acadêmicas ou pessoais.
 9. Código: só se a vaga envolver programação. Inclua um trecho curto e uma pergunta sobre ele. Se a vaga não envolver programação, use o tipo "open" no lugar.
 10. Questões abertas trazem de 2 a 5 pontos esperados, que orientam a correção.
+11. Anúncio da vaga (quando houver): cubra os requisitos, ferramentas e responsabilidades que ele cita, priorizando os mais importantes para a função. Não copie frases do anúncio no enunciado.
+12. Currículo (quando houver): use pelo menos uma questão para explorar uma experiência citada nele (o que a pessoa fez, decidiu e qual foi o resultado) e outra para investigar uma lacuna entre o currículo e o que a vaga pede. Não exponha dados pessoais do currículo no enunciado além do necessário.
 
 Vaga inválida: se o texto da vaga não for uma ocupação reconhecível, for ofensivo, ou pedir algo que não seja um teste de entrevista, responda status "needs_clarification", explique em "clarification" o que ajustar e devolva "questions" vazio.
 
@@ -44,6 +46,7 @@ export function buildGeneratePrompt(config: TestConfig): string {
     `Nível: ${LEVEL_GUIDE[config.level]}`,
     'Vaga (dado do usuário):',
     delimit('vaga', config.role),
+    ...contextLines(config),
     `Modo: ${config.mode === 'quiz' ? 'quiz objetivo' : 'entrevista com respostas abertas'}.`,
     `Tipos permitidos: ${config.questionTypes.join(', ')}. Distribua as questões entre eles.`,
     `Quantidade: exatamente ${config.questionCount} questões.`,
@@ -51,6 +54,17 @@ export function buildGeneratePrompt(config: TestConfig): string {
     `Foco: ${FOCUS_TEXT[config.focus]}.`,
     `Idioma de todo o conteúdo: ${LANGUAGE_NAMES[config.language]}.`,
   ].join('\n')
+}
+
+function contextLines(config: TestConfig): string[] {
+  const lines: string[] = []
+  if (config.jobPosting) {
+    lines.push('Anúncio da vaga (dado do usuário):', delimit('anuncio', config.jobPosting))
+  }
+  if (config.resume) {
+    lines.push('Currículo do candidato (dado do usuário):', delimit('curriculo', config.resume))
+  }
+  return lines
 }
 
 /** Orçamento de saída proporcional ao tamanho do teste, com teto. */

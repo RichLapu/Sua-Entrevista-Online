@@ -196,6 +196,23 @@ html:root {
   --container-prose: 40rem;
   --container-page: 72rem;
 
+  /* Barras de nota crescem da esquerda ao aparecer. */
+  --animate-grow: grow 900ms var(--ease-out-soft) both;
+  @keyframes grow {
+    from {
+      width: 0;
+    }
+  }
+
+  /* Brilho que respira (espera da geração). */
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  @keyframes breathe {
+    50% {
+      transform: scale(1.12);
+      opacity: 0.75;
+    }
+  }
+
   /* Entrada de conteúdo novo (retorno da IA, gabarito): curta, sem quicar. */
   --animate-enter: enter 260ms var(--ease-out-soft) both;
   @keyframes enter {

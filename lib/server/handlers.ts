@@ -66,7 +66,8 @@ function timeoutSignal(request: Request, ms: number): AbortSignal {
 
 export function createGenerateHandler(deps: HandlerDeps = defaultDeps(50_000)) {
   return async function POST(request: Request): Promise<Response> {
-    const ready = await prepare(request, deps, GenerateRequest, 4 * 1024)
+    // Cabe o anúncio e o currículo (até 5.000 caracteres cada).
+    const ready = await prepare(request, deps, GenerateRequest, 32 * 1024)
     if (!ready.ok) return ready.response
     try {
       const result = await generateTest(

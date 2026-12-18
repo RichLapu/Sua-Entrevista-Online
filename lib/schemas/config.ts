@@ -52,7 +52,20 @@ export const LIMITS = {
   questionCountMax: 15,
   timerMinutesMin: 5,
   timerMinutesMax: 120,
+  /** Anúncio da vaga e currículo colados pela pessoa (opcionais). */
+  contextMax: 5000,
 } as const
+
+/**
+ * Texto longo colado (anúncio, currículo): aceita quebras de linha e tabulação, remove os
+ * demais caracteres de controle. Vazio vira ausente. É dado do usuário, nunca instrução.
+ */
+const pastedText = z
+  .string()
+  .max(LIMITS.contextMax)
+  .transform((s) => s.replace(/[^\P{Cc}\n\t]/gu, '').trim())
+  .transform((s) => (s.length > 0 ? s : undefined))
+  .optional()
 
 export const TestConfig = z
   .object({
@@ -65,6 +78,10 @@ export const TestConfig = z
       .max(LIMITS.roleMax)
       // Sem quebras de linha nem caracteres de controle: o campo é um título de vaga.
       .regex(/^[^\p{Cc}]+$/u, 'Use apenas texto em uma linha.'),
+    /** Anúncio real da vaga: as perguntas cobrem o que ele pede. */
+    jobPosting: pastedText,
+    /** Currículo da pessoa: as perguntas exploram experiências e lacunas. */
+    resume: pastedText,
     mode: Mode,
     questionTypes: z.array(QuestionType).min(1).max(QUESTION_TYPES.length),
     questionCount: z.number().int().min(LIMITS.questionCountMin).max(LIMITS.questionCountMax),

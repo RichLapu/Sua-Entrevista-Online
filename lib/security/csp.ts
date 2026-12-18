@@ -32,7 +32,7 @@ export function securityHeaders({ dev }: { dev: boolean }) {
     { key: 'X-Frame-Options', value: 'DENY' },
     {
       key: 'Permissions-Policy',
-      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+      value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()',
     },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   ]

@@ -4,6 +4,7 @@ import {
   type Question,
   QuestionList,
   type QuestionType,
+  STAR_PARTS,
   type TestConfig,
 } from '@/lib/schemas'
 import type { EvaluateRequest } from './contracts'
@@ -184,6 +185,14 @@ export function toQuestions(raw: RawQuestion[], config: TestConfig): Step<Questi
 // ---------------------------------------------------------------------------
 // Avaliação
 
+/** Uma entrada por parte do STAR, na ordem certa; partes repetidas ficam com a primeira. */
+export function normalizeStar(items: RawEvaluation['star']): RawEvaluation['star'] {
+  return STAR_PARTS.flatMap((part) => {
+    const found = items.find((i) => i.part === part)
+    return found ? [found] : []
+  })
+}
+
 export async function evaluateAnswer(
   provider: AIProvider,
   input: EvaluateRequest,
@@ -206,6 +215,9 @@ export async function evaluateAnswer(
         ...raw,
         // Um único nível de aprofundamento.
         followUpQuestion: input.followUp ? null : raw.followUpQuestion?.trim() || null,
+        star: normalizeStar(
+          input.question.type === 'behavioral' && !input.followUp ? raw.star : [],
+        ),
       })
       if (!parsed.success) {
         return {

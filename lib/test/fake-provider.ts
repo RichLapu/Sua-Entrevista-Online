@@ -74,6 +74,7 @@ export const rawEvaluation = (overrides: Record<string, unknown> = {}) =>
     strengths: ['Prioriza pela gravidade'],
     improvements: ['Citar um protocolo de classificação de risco'],
     referenceAnswer: 'Avalio rapidamente os dois chamados...',
+    star: [],
     studyTopics: ['Classificação de risco'],
     followUpQuestion: 'Qual protocolo você usaria?',
     ...overrides,

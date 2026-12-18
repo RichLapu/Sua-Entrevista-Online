@@ -83,11 +83,36 @@ it('os dois blocos do tema escuro são idênticos', () => {
 
 describe('impressão', () => {
   const print = tokensIn(blockAfter('html:root:root'))
-  it('define todos os tokens do tema claro', () => {
-    expect(Object.keys(print).sort()).toEqual(Object.keys(light).sort())
+  it('define todos os tokens do tema claro (e os do editor)', () => {
+    const themeKeys = Object.keys(print).filter((k) => !k.startsWith('editor-'))
+    expect(themeKeys.sort()).toEqual(Object.keys(light).sort())
   })
   it('mantém texto em AA sobre papel branco', () => {
     for (const fg of ['ink', 'ink-2', 'ink-3', 'accent', 'success', 'danger', 'warning'])
       expect(contrast(print[fg]!, print.paper!), fg).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe.each([
+  ['tela', 'html:root {'],
+  ['impressão', 'html:root:root {'],
+])('editor de código (%s)', (_name, selector) => {
+  const e = tokensIn(blockAfter(selector))
+  const FG = ['text', 'gutter', 'label', 'comment', 'keyword', 'string', 'number', 'type']
+
+  it('tem todos os tokens', () => {
+    for (const k of ['bg', 'bar', ...FG]) expect(e[`editor-${k}`], k).toMatch(/^#/)
+  })
+
+  it('texto e cores de sintaxe sobre o fundo passam AA (4.5:1)', () => {
+    for (const fg of FG) {
+      expect(contrast(e[`editor-${fg}`]!, e['editor-bg']!), fg).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('rótulo e texto da barra passam AA', () => {
+    for (const fg of ['text', 'label']) {
+      expect(contrast(e[`editor-${fg}`]!, e['editor-bar']!), fg).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })

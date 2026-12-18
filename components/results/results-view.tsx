@@ -6,6 +6,7 @@ import { EvaluationView } from '@/components/test/evaluation-view'
 import { StateMessage } from '@/components/test/state-message'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
+import { CodeBlock } from '@/components/ui/code-block'
 import { useTestSession } from '@/lib/hooks/use-test-session'
 import { locale, t } from '@/lib/i18n'
 import type { Answer, Question, Session } from '@/lib/schemas'
@@ -249,15 +250,20 @@ function ReviewItem({ result, index }: { result: QuestionResult; index: number }
         </summary>
         <div className="flex flex-col gap-5 pb-6 pl-10">
           {question.type === 'code' && (
-            <pre className="overflow-x-auto rounded-md border border-rule bg-sunken p-4 font-mono text-sm">
-              <code>{question.code}</code>
-            </pre>
+            <CodeBlock code={question.code} language={question.codeLanguage} />
           )}
           <div>
             <p className="text-xs font-semibold tracking-[0.08em] text-ink-3 uppercase">
               {t.results.yourAnswer}
             </p>
-            <p className="mt-1 whitespace-pre-line text-ink-2">
+            <p
+              className={cn(
+                'mt-1 text-ink-2',
+                question.type === 'code'
+                  ? 'overflow-x-auto rounded-md border border-rule bg-sunken p-3 font-mono text-sm leading-6 whitespace-pre-wrap [tab-size:4]'
+                  : 'whitespace-pre-line',
+              )}
+            >
               {answerText(question, item.answer)}
             </p>
           </div>

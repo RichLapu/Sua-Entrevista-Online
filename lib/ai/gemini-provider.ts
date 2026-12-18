@@ -23,9 +23,16 @@ export type GenAIClient = {
 export type GeminiProviderOptions = {
   apiKey: string
   models: Record<ModelTier, string>
+  /**
+   * Modelo reserva, tentado uma única vez quando o principal falha com 5xx duas vezes.
+   * Opcional: sem ele, a segunda falha vira `AIError('server')`.
+   */
+  fallbackModel?: string
   client?: GenAIClient
-  /** Espera antes da nova tentativa em 429/503. Injetável para testes. */
+  /** Espera antes da nova tentativa em 429/5xx. Injetável para testes. */
   sleep?: (ms: number) => Promise<void>
+  /** Registro de falhas. Recebe só código e status HTTP, nunca conteúdo. Injetável para testes. */
+  log?: (message: string) => void
 }
 
 /**
@@ -53,48 +60,85 @@ const MAX_INLINE_RETRY_SECONDS = 4
 export class GeminiProvider implements AIProvider {
   private readonly client: GenAIClient
   private readonly models: Record<ModelTier, string>
+  private readonly fallbackModel: string | undefined
   private readonly sleep: (ms: number) => Promise<void>
+  private readonly log: (message: string) => void
 
-  constructor({ apiKey, models, client, sleep }: GeminiProviderOptions) {
+  constructor({ apiKey, models, fallbackModel, client, sleep, log }: GeminiProviderOptions) {
     this.client = client ?? new GoogleGenAI({ apiKey })
     this.models = models
+    this.fallbackModel = fallbackModel?.trim() || undefined
     this.sleep = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
+    this.log = log ?? ((message) => console.warn(message))
   }
 
+  /**
+   * Até três chamadas: a principal, uma repetição (429 curto ou 5xx exceto 504) e, se as duas
+   * falharem com 5xx, uma última no modelo reserva. O orçamento de tempo vem do `signal` do
+   * handler (50 s na geração, 40 s na avaliação): depois de abortado, nada mais é tentado.
+   */
   async generateStructured(request: StructuredRequest): Promise<string> {
     const model = this.models[request.tier]
-    const thinking = thinkingFor(model, request.tier)
-    const params: GenerateContentParameters = {
-      model,
-      contents: request.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-      config: {
-        systemInstruction: request.system,
-        responseMimeType: 'application/json',
-        responseJsonSchema: request.jsonSchema,
-        // Nos modelos com "thinking", os tokens de raciocínio contam no limite de saída.
-        maxOutputTokens: request.maxOutputTokens + thinking.extraTokens,
-        temperature: request.temperature,
-        safetySettings: SAFETY_SETTINGS,
-        ...(thinking.config && { thinkingConfig: thinking.config }),
-        abortSignal: request.signal,
-      },
-    }
+    const call = (m: string) => this.client.models.generateContent(buildParams(m, request))
 
     let response: GenerateContentResponse
     try {
-      response = await this.client.models.generateContent(params)
+      response = await call(model)
     } catch (error) {
-      const mapped = mapError(error)
+      const mapped = this.report(error, 'primeira')
       const wait = retryDelaySeconds(mapped, error)
       if (wait === null || request.signal?.aborted) throw mapped
       await this.sleep(wait * 1000)
+      if (request.signal?.aborted) throw new AIError('timeout', { cause: error })
       try {
-        response = await this.client.models.generateContent(params)
+        response = await call(model)
       } catch (secondError) {
-        throw mapError(secondError)
+        const secondMapped = this.report(secondError, 'repeticao')
+        const fallback = this.fallbackModel
+        if (
+          !fallback ||
+          fallback === model ||
+          !isRetryableServerError(error) ||
+          !isRetryableServerError(secondError) ||
+          request.signal?.aborted
+        ) {
+          throw secondMapped
+        }
+        try {
+          response = await call(fallback)
+        } catch (fallbackError) {
+          throw this.report(fallbackError, 'reserva')
+        }
       }
     }
     return extractText(response)
+  }
+
+  /** Mapeia o erro e registra só o código e o status HTTP (sem prompt nem resposta). */
+  private report(error: unknown, attempt: string): AIError {
+    const mapped = mapError(error)
+    const status = error instanceof ApiError ? error.status : '-'
+    this.log(`[gemini] ${attempt}: ${mapped.code} ${status}`)
+    return mapped
+  }
+}
+
+function buildParams(model: string, request: StructuredRequest): GenerateContentParameters {
+  const thinking = thinkingFor(model, request.tier)
+  return {
+    model,
+    contents: request.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+    config: {
+      systemInstruction: request.system,
+      responseMimeType: 'application/json',
+      responseJsonSchema: request.jsonSchema,
+      // Nos modelos com "thinking", os tokens de raciocínio contam no limite de saída.
+      maxOutputTokens: request.maxOutputTokens + thinking.extraTokens,
+      temperature: request.temperature,
+      safetySettings: SAFETY_SETTINGS,
+      ...(thinking.config && { thinkingConfig: thinking.config }),
+      abortSignal: request.signal,
+    },
   }
 }
 
@@ -164,14 +208,21 @@ function parseRetryDelay(message: string): number | undefined {
   return match ? Math.ceil(Number(match[1])) : undefined
 }
 
-/** Só repetimos 429 curtos e 503, uma vez. Erros de chave, conteúdo ou validação não. */
+/**
+ * 5xx que vale repetir: 500, 502, 503 etc. O 504 fica de fora porque já consumiu o tempo
+ * da requisição; repetir só estouraria o orçamento do handler.
+ */
+function isRetryableServerError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 500 && error.status !== 504
+}
+
+/** Só repetimos 429 curtos e 5xx (exceto 504), uma vez. Erros de chave, conteúdo ou validação não. */
 function retryDelaySeconds(mapped: AIError, original: unknown): number | null {
   if (mapped.code === 'rate_limited') {
     const wait = mapped.retryAfterSeconds ?? 2
     return wait <= MAX_INLINE_RETRY_SECONDS ? wait : null
   }
-  if (mapped.code === 'server' && original instanceof ApiError && original.status === 503) {
-    return 1.5 + Math.random()
-  }
+  // Espera curta e aleatória (1 a 2 s) para não repetir em sincronia com outras instâncias.
+  if (isRetryableServerError(original)) return 1 + Math.random()
   return null
 }

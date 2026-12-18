@@ -41,8 +41,17 @@ function fakeClient(...results: (GenerateContentResponse | Error)[]) {
   return { client, generateContent }
 }
 
-const provider = (client: GenAIClient) =>
-  new GeminiProvider({ apiKey: 'k', models, client, sleep: async () => {} })
+const provider = (client: GenAIClient, options: { fallbackModel?: string } = {}) =>
+  new GeminiProvider({
+    apiKey: 'k',
+    models,
+    client,
+    sleep: async () => {},
+    log: () => {},
+    ...options,
+  })
+
+const serverError = (status: number) => new ApiError({ message: 'boom', status })
 
 describe('GeminiProvider', () => {
   it('envia JSON estruturado, safety settings e o modelo do tier', async () => {
@@ -89,6 +98,113 @@ describe('GeminiProvider', () => {
     expect(generateContent).toHaveBeenCalledTimes(1)
   })
 
+  it.each([500, 502, 503])(
+    'tenta de novo uma vez em %i com espera curta e aleatória',
+    async (status) => {
+      const sleep = vi.fn(async (_ms: number) => {})
+      const { client, generateContent } = fakeClient(serverError(status), response({ text: '{}' }))
+      const p = new GeminiProvider({ apiKey: 'k', models, client, sleep, log: () => {} })
+      expect(await p.generateStructured(request)).toBe('{}')
+      expect(generateContent).toHaveBeenCalledTimes(2)
+      expect(generateContent.mock.calls[1]![0].model).toBe('gemini-2.5-flash-lite')
+      const wait = sleep.mock.calls[0]![0]
+      expect(wait).toBeGreaterThanOrEqual(1000)
+      expect(wait).toBeLessThan(2000)
+    },
+  )
+
+  it('devolve server quando o 500 se repete e não há modelo reserva', async () => {
+    const { client, generateContent } = fakeClient(serverError(500), serverError(500))
+    await expect(provider(client).generateStructured(request)).rejects.toMatchObject({
+      code: 'server',
+    })
+    expect(generateContent).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ['400', new ApiError({ message: 'bad request', status: 400 })],
+    ['400 de chave', new ApiError({ message: 'API key not valid', status: 400 })],
+    ['401', new ApiError({ message: 'unauthorized', status: 401 })],
+    ['404', new ApiError({ message: 'model not found', status: 404 })],
+    ['504', serverError(504)],
+  ])('não repete em %s, nem no modelo reserva', async (_name, error) => {
+    const { client, generateContent } = fakeClient(error, response({ text: '{}' }))
+    await expect(
+      provider(client, { fallbackModel: 'reserva' }).generateStructured(request),
+    ).rejects.toBeDefined()
+    expect(generateContent).toHaveBeenCalledTimes(1)
+  })
+
+  it('usa o modelo reserva quando o principal falha com 5xx duas vezes', async () => {
+    const log = vi.fn()
+    const { client, generateContent } = fakeClient(
+      serverError(500),
+      serverError(503),
+      response({ text: '{"ok":true}' }),
+    )
+    const p = new GeminiProvider({
+      apiKey: 'k',
+      models,
+      client,
+      sleep: async () => {},
+      log,
+      fallbackModel: 'gemini-3.5-flash',
+    })
+    expect(await p.generateStructured(request)).toBe('{"ok":true}')
+    expect(generateContent.mock.calls.map(([params]) => params.model)).toEqual([
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash',
+    ])
+    // O raciocínio segue a família do modelo reserva.
+    expect(generateContent.mock.calls[2]![0].config?.thinkingConfig).toEqual({
+      thinkingLevel: 'LOW',
+    })
+    // Log só com código e status HTTP.
+    expect(log.mock.calls.map(([m]) => m)).toEqual([
+      '[gemini] primeira: server 500',
+      '[gemini] repeticao: server 503',
+    ])
+  })
+
+  it('devolve o erro do modelo reserva quando ele também falha', async () => {
+    const { client, generateContent } = fakeClient(
+      serverError(500),
+      serverError(500),
+      new ApiError({ message: 'model not found', status: 404 }),
+    )
+    await expect(
+      provider(client, { fallbackModel: 'reserva' }).generateStructured(request),
+    ).rejects.toMatchObject({ code: 'misconfigured' })
+    expect(generateContent).toHaveBeenCalledTimes(3)
+  })
+
+  it('não usa o modelo reserva depois de 429 seguido de 500', async () => {
+    const limited = new ApiError({ message: '{"retryDelay": "1s"}', status: 429 })
+    const { client, generateContent } = fakeClient(limited, serverError(500))
+    await expect(
+      provider(client, { fallbackModel: 'reserva' }).generateStructured(request),
+    ).rejects.toMatchObject({ code: 'server' })
+    expect(generateContent).toHaveBeenCalledTimes(2)
+  })
+
+  it('não tenta de novo quando o orçamento de tempo já acabou', async () => {
+    const controller = new AbortController()
+    const { client, generateContent } = fakeClient(serverError(500), response({ text: '{}' }))
+    const p = new GeminiProvider({
+      apiKey: 'k',
+      models,
+      client,
+      sleep: async () => controller.abort(),
+      log: () => {},
+      fallbackModel: 'reserva',
+    })
+    await expect(
+      p.generateStructured({ ...request, signal: controller.signal }),
+    ).rejects.toMatchObject({ code: 'timeout' })
+    expect(generateContent).toHaveBeenCalledTimes(1)
+  })
+
   it.each([
     [new ApiError({ message: 'API key not valid', status: 400 }), 'invalid_key'],
     [new ApiError({ message: 'forbidden', status: 403 }), 'invalid_key'],
@@ -97,7 +213,8 @@ describe('GeminiProvider', () => {
     [Object.assign(new Error('aborted'), { name: 'TimeoutError' }), 'timeout'],
     [new TypeError('fetch failed'), 'network'],
   ])('mapeia %s para %s', async (error, code) => {
-    const { client } = fakeClient(error)
+    // O mesmo erro nas duas chamadas: 5xx é repetido uma vez.
+    const { client } = fakeClient(error, error)
     await expect(provider(client).generateStructured(request)).rejects.toMatchObject({ code })
   })
 

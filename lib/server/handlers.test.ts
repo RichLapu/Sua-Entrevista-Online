@@ -47,14 +47,14 @@ describe('POST /api/generate', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()
     expect(body.questions).toHaveLength(3)
-    expect(createProvider).toHaveBeenCalledWith(SERVER_KEY, { fast: 'f', eval: 'e' })
+    expect(createProvider).toHaveBeenCalledWith(SERVER_KEY, { fast: 'f', eval: 'e' }, undefined)
   })
 
   it('usa a chave do usuário (BYOK) quando enviada', async () => {
     const byok = 'user-key-bbbbbbbbbbbbbbbbbbbbbbb'
     const { deps: d, createProvider } = deps([okGeneration])
     await createGenerateHandler(d)(post({ config }, { [BYOK_HEADER]: byok }))
-    expect(createProvider).toHaveBeenCalledWith(byok, expect.anything())
+    expect(createProvider).toHaveBeenCalledWith(byok, expect.anything(), undefined)
   })
 
   it('rejeita chave BYOK com formato inválido', async () => {

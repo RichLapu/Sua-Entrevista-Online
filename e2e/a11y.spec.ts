@@ -70,7 +70,15 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('páginas estáticas', async ({ page }) => {
       const csp = watchCsp(page)
-      for (const path of ['/', '/setup', '/history', '/settings', '/design', '/nao-existe']) {
+      for (const path of [
+        '/',
+        '/exemplo',
+        '/setup',
+        '/history',
+        '/settings',
+        '/design',
+        '/nao-existe',
+      ]) {
         await page.goto(path)
         await expectAccessible(page, path)
       }

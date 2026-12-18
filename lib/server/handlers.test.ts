@@ -8,7 +8,7 @@ import {
   rawMultipleChoice,
   rawTrueFalse,
 } from '@/lib/test/fake-provider'
-import { interviewQuestions, quizConfig } from '@/lib/test/fixtures'
+import { interviewQuestions, quizConfig, withoutProfile } from '@/lib/test/fixtures'
 import { type HandlerDeps, createEvaluateHandler, createGenerateHandler } from './handlers'
 import { createRateLimiter } from './rate-limit'
 
@@ -47,7 +47,33 @@ describe('POST /api/generate', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()
     expect(body.questions).toHaveLength(3)
+    expect(body.profile).toEqual({ role: config.role, level: config.level })
     expect(createProvider).toHaveBeenCalledWith(SERVER_KEY, { fast: 'f', eval: 'e' })
+  })
+
+  it('aceita só o anúncio e devolve o cargo e o nível lidos nele', async () => {
+    const rest = withoutProfile(config)
+    const fromPosting = rawGeneration([rawMultipleChoice(), rawTrueFalse(), rawTrueFalse()], {
+      role: 'Desenvolvedor(a) Web Fullstack',
+      level: 'pleno',
+    })
+    const { deps: d } = deps([fromPosting])
+    const res = await createGenerateHandler(d)(
+      post({ config: { ...rest, jobPosting: 'Desenvolvedor(a) Web Fullstack, Pleno, PHP' } }),
+    )
+    expect(res.status).toBe(200)
+    expect((await res.json()).profile).toEqual({
+      role: 'Desenvolvedor(a) Web Fullstack',
+      level: 'pleno',
+    })
+  })
+
+  it('sem anúncio, recusa pedido sem cargo', async () => {
+    const { deps: d } = deps([okGeneration])
+    const res = await createGenerateHandler(d)(
+      post({ config: { ...withoutProfile(config), level: config.level } }),
+    )
+    expect(res.status).toBe(400)
   })
 
   it('usa a chave do usuário (BYOK) quando enviada', async () => {

@@ -63,7 +63,14 @@ export function rawGeneration(
   questions: RawQuestion[],
   overrides: Partial<RawGeneration> = {},
 ): string {
-  return JSON.stringify({ status: 'ok', clarification: null, questions, ...overrides })
+  return JSON.stringify({
+    status: 'ok',
+    clarification: null,
+    role: null,
+    level: null,
+    questions,
+    ...overrides,
+  })
 }
 
 export const rawEvaluation = (overrides: Record<string, unknown> = {}) =>

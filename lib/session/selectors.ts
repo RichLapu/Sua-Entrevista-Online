@@ -35,7 +35,10 @@ export function evaluationInput(s: Session): EvaluateRequest | null {
   if (!question || !item || isObjective(question)) return null
   if (item.answer?.kind !== 'text' || !isAnswered(item.answer)) return null
 
-  const context = { level: s.config.level, role: s.config.role, language: s.config.language }
+  const { role, level, language, jobPosting } = s.config
+  // Cargo e nível existem depois da geração; sem eles a sessão está inconsistente.
+  if (!role || !level) return null
+  const context = { level, role, language, ...(jobPosting && { jobPosting }) }
   if (s.pending.target === 'answer') return { context, question, answer: item.answer.text }
 
   const f = item.followUp

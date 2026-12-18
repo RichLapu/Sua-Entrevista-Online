@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod'
 import { t } from '@/lib/i18n'
-import type { AppError, AppErrorCode, Evaluation, Question, TestConfig } from '@/lib/schemas'
+import type { AppError, AppErrorCode, Evaluation, TestSetup } from '@/lib/schemas'
 import { readApiKey } from '@/lib/storage/byok'
 import {
   ApiErrorBody,
@@ -25,13 +25,12 @@ type Options = {
   timeoutMs?: number
 }
 
+/** Devolve as questões e o cargo e nível do teste (identificados no anúncio quando faltavam). */
 export function requestGeneration(
-  config: TestConfig,
+  config: TestSetup,
   options?: Options,
-): Promise<ApiResult<Question[]>> {
-  return post('/api/generate', { config }, GenerateResponse, options).then((r) =>
-    r.ok ? { ok: true, data: r.data.questions } : r,
-  )
+): Promise<ApiResult<GenerateResponse>> {
+  return post('/api/generate', { config }, GenerateResponse, options)
 }
 
 export function requestEvaluation(

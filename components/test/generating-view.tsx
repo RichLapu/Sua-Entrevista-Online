@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from 'react'
 import { t } from '@/lib/i18n'
-import type { TestConfig } from '@/lib/schemas'
+import type { TestSetup } from '@/lib/schemas'
 import { cn } from '@/lib/utils/cn'
 
 const STEP_MS = 2600
 
 /** Espera da geração: mensagem específica da vaga e etapas que avançam (sem fingir porcentagem). */
-export function GeneratingView({ config }: { config: TestConfig }) {
-  const steps = t.test.generatingSteps
+export function GeneratingView({ config }: { config: TestSetup }) {
+  // Sem cargo ou nível, a IA ainda vai lê-los no anúncio: a mensagem diz isso.
+  const fromPosting = !config.role || !config.level
+  const steps = fromPosting ? t.test.generatingStepsFromPosting : t.test.generatingSteps
   const [step, setStep] = useState(0)
 
   useEffect(() => {
@@ -28,7 +30,9 @@ export function GeneratingView({ config }: { config: TestConfig }) {
         {t.modes[config.mode].label} · {t.history.questions(config.questionCount)}
       </p>
       <h1 className="mt-3 font-display text-3xl leading-tight font-bold sm:text-4xl" role="status">
-        {t.test.generating(config.role, t.levels[config.level].label)}
+        {config.role && config.level
+          ? t.test.generating(config.role, t.levels[config.level].label)
+          : t.test.generatingFromPosting}
       </h1>
       <div aria-hidden className="mt-8 h-1 overflow-hidden rounded-full bg-sunken">
         <div

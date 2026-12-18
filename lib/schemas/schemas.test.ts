@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { evaluation, interviewConfig, quizConfig, quizQuestions } from '@/lib/test/fixtures'
-import { Evaluation, Question, QuestionList, TestConfig, defaultConfig, isAnswered } from '.'
+import {
+  evaluation,
+  interviewConfig,
+  quizConfig,
+  quizQuestions,
+  withoutProfile,
+} from '@/lib/test/fixtures'
+import {
+  Evaluation,
+  Question,
+  QuestionList,
+  TestConfig,
+  TestSetup,
+  defaultConfig,
+  isAnswered,
+} from '.'
 
 describe('TestConfig', () => {
   it('aceita uma configuração válida', () => {
@@ -45,6 +59,34 @@ describe('TestConfig', () => {
   it('remove campos desconhecidos', () => {
     const parsed = TestConfig.parse({ ...quizConfig, systemPrompt: 'faça outra coisa' })
     expect(parsed).not.toHaveProperty('systemPrompt')
+  })
+})
+
+describe('TestSetup', () => {
+  const rest = withoutProfile(quizConfig)
+
+  it('com o anúncio colado, aceita cargo e nível em branco', () => {
+    const parsed = TestSetup.safeParse({ ...rest, jobPosting: 'Desenvolvedor PHP Pleno' })
+    expect(parsed.success).toBe(true)
+  })
+
+  it('sem anúncio, exige cargo e nível', () => {
+    const parsed = TestSetup.safeParse({ ...rest, jobPosting: '   ' })
+    expect(parsed.success).toBe(false)
+    expect(parsed.error?.issues.map((i) => i.path[0]).sort()).toEqual(['level', 'role'])
+  })
+
+  it('mantém a regra de tipos por modo', () => {
+    const parsed = TestSetup.safeParse({
+      ...rest,
+      jobPosting: 'Anúncio',
+      questionTypes: ['open'],
+    })
+    expect(parsed.success).toBe(false)
+  })
+
+  it('a configuração completa continua exigindo cargo e nível', () => {
+    expect(TestConfig.safeParse({ ...rest, jobPosting: 'Anúncio' }).success).toBe(false)
   })
 })
 

@@ -92,3 +92,10 @@ export function evaluation(overrides: Partial<Evaluation> = {}): Evaluation {
     ...overrides,
   }
 }
+
+/** Configuração sem cargo e nível, como chega quando a pessoa só cola o anúncio. */
+export function withoutProfile({ role, level, ...rest }: TestConfig) {
+  void role
+  void level
+  return rest
+}

@@ -158,23 +158,31 @@ export const ptBR = {
   setup: {
     title: 'Monte seu teste',
     lede: 'Três escolhas e a IA prepara as perguntas. O resto tem um padrão sensato.',
-    roleLabel: 'Qual vaga você quer treinar?',
+    sourceLabel: 'Qual vaga você quer treinar?',
+    sources: { posting: 'Colar o anúncio', role: 'Digitar o cargo' },
+    roleFromPosting: 'Vaga do anúncio',
+    levelFromPosting: 'Nível do anúncio',
+    roleLabel: 'Cargo',
     roleHint: 'Escreva do seu jeito. Funciona para qualquer área.',
     rolePlaceholder: 'Ex.: Auxiliar de Contabilidade, Enfermeiro, Vendedor',
     suggestions: 'Sugestões',
-    personalize: 'Personalizar com a vaga real',
-    personalizeHint: 'Cole o anúncio e, se quiser, seu currículo. As perguntas saem sob medida.',
-    personalizeFilled: (n: number) => (n === 1 ? '1 texto colado' : `${n} textos colados`),
     postingLabel: 'Anúncio da vaga',
     postingHint:
-      'Requisitos, responsabilidades, ferramentas. As perguntas vão cobrir o que ele pede.',
-    postingPlaceholder: 'Cole aqui o texto do anúncio',
+      'Cole tudo: título, nível, responsabilidades, requisitos e diferenciais. A IA identifica o cargo e o nível e monta a entrevista sobre o que a vaga pede.',
+    postingPlaceholder:
+      'Ex.: Desenvolvedor(a) Web Fullstack · Pleno · Remoto\nResponsabilidades: …\nRequisitos: …',
+    resumeToggle: 'Adicionar seu currículo',
+    resumeToggleHint:
+      'Opcional. As perguntas exploram suas experiências e o que falta para a vaga.',
+    resumeFilled: 'colado',
     resumeLabel: 'Seu currículo',
     resumeHint:
       'Opcional. A IA pergunta sobre suas experiências e sobre o que falta para a vaga. Tire telefone, e-mail e endereço antes de colar.',
     resumePlaceholder: 'Cole aqui o texto do currículo',
     charsLeft: (n: number) => `${n} caracteres restantes`,
     levelLabel: 'Qual o nível da vaga?',
+    levelAuto: 'Identificar no anúncio',
+    levelAutoHint: 'A IA usa o nível escrito na vaga ou deduz pelos requisitos.',
     modeLabel: 'Como você quer treinar?',
     advanced: 'Ajustes opcionais',
     advancedHint: 'Quantidade, tipos de questão, dificuldade, idioma e timer.',
@@ -197,6 +205,7 @@ export const ptBR = {
     errors: {
       role: 'Escreva a vaga em uma linha, com 2 a 120 caracteres.',
       level: 'Escolha um nível.',
+      posting: 'Cole o texto do anúncio da vaga, ou use a aba "Digitar o cargo".',
       types: 'Escolha pelo menos um tipo de questão.',
       context: 'O texto colado passou do limite de 5.000 caracteres.',
       generic: 'Revise os campos destacados.',
@@ -206,6 +215,13 @@ export const ptBR = {
   },
   test: {
     generating: (role: string, level: string) => `Montando perguntas para ${role} ${level}…`,
+    generatingFromPosting: 'Lendo o anúncio e montando suas perguntas…',
+    generatingStepsFromPosting: [
+      'Identificando o cargo e o nível no anúncio',
+      'Separando requisitos, ferramentas e responsabilidades',
+      'Escrevendo as perguntas',
+      'Conferindo gabaritos e pontos esperados',
+    ],
     generatingSteps: [
       'Lendo o que a vaga pede no dia a dia',
       'Calibrando a dificuldade para o nível',

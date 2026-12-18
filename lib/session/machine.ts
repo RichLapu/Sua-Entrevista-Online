@@ -7,7 +7,8 @@ import {
   type Question,
   type Session,
   SESSION_SCHEMA_VERSION,
-  type TestConfig,
+  type JobProfile,
+  type TestSetup,
   isAnswered,
 } from '@/lib/schemas'
 
@@ -27,7 +28,13 @@ import {
  * Uma transição inválida devolve o MESMO objeto, o que permite detectá-la por identidade.
  */
 export type SessionEvent =
-  | { type: 'GENERATION_SUCCEEDED'; questions: Question[]; now: string }
+  | {
+      type: 'GENERATION_SUCCEEDED'
+      questions: Question[]
+      /** Cargo e nível que valem para o teste (identificados pela IA quando faltavam). */
+      profile?: JobProfile
+      now: string
+    }
   | { type: 'GENERATION_FAILED'; error: AppError; now: string }
   | { type: 'RETRY_GENERATION'; now: string }
   | { type: 'ANSWER'; questionId: string; answer: Answer; now: string }
@@ -46,7 +53,7 @@ export type SessionEvent =
   | { type: 'EVALUATION_FAILED'; error: AppError; now: string }
   | { type: 'FINISH'; now: string }
 
-export function createSession(config: TestConfig, id: string, now: string): Session {
+export function createSession(config: TestSetup, id: string, now: string): Session {
   return {
     schemaVersion: SESSION_SCHEMA_VERSION,
     id,
@@ -73,6 +80,14 @@ function reduce(s: Session, e: SessionEvent): Session {
       for (const q of e.questions) items[q.id] = { skipped: false }
       return {
         ...s,
+        // O que a pessoa informou prevalece; o resto vem do anúncio.
+        config: e.profile
+          ? {
+              ...s.config,
+              role: s.config.role ?? e.profile.role,
+              level: s.config.level ?? e.profile.level,
+            }
+          : s.config,
         status: 'in_progress',
         questions: e.questions,
         items,

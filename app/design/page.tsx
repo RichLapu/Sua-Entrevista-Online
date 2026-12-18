@@ -60,17 +60,17 @@ export default function DesignPage() {
     <div className="mx-auto w-full max-w-page px-5 py-14 sm:px-8 lg:py-20">
       <header className="max-w-prose">
         <p className="text-sm font-semibold text-accent">Guia visual · Fase 1</p>
-        <h1 className="mt-3 text-3xl font-semibold">O caderno de um mentor exigente.</h1>
+        <h1 className="mt-3 text-3xl font-semibold">Brasa: escuro, com um destaque que brilha.</h1>
         <p className="mt-5 text-lg text-ink-2">
-          Papel quente, tinta escura e um único destaque terracota, usado como marca-texto: só no
-          que pede ação ou atenção. Títulos em serifa com personalidade (Fraunces), texto em uma
-          sans sóbria e muito legível (Public Sans). Filetes no lugar de sombras, cantos discretos.
+          Brasa: fundo quase preto, texto claro e um único destaque laranja que brilha, só no que
+          pede ação ou atenção. Títulos em uma grotesca geométrica (Space Grotesk), texto em uma
+          sans muito legível (Inter). Cantos macios e um brilho laranja no que é principal.
         </p>
       </header>
 
       <Section
         title="Cores"
-        note="Troque o tema no topo para ver o modo escuro. Todos os pares de texto passam AA, verificado em teste automatizado."
+        note="Troque o tema no topo para ver o modo claro. Todos os pares de texto passam AA, verificado em teste automatizado."
       >
         <div className="grid gap-10 md:grid-cols-3">
           {COLOR_GROUPS.map((group) => (

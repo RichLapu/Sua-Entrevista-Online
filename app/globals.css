@@ -1,84 +1,62 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens: "caderno de um mentor exigente".
- * Papel quente, tinta escura, um único destaque terracota.
+ * Design tokens: "Brasa".
+ * Escuro por padrão: fundo quase preto, texto claro e um único destaque laranja que brilha.
+ * O tema claro é opcional (data-theme='light'), com o mesmo laranja em tom mais fechado.
  * Contraste validado (WCAG AA) em lib/design/contrast.test.ts. Documentação em docs/design.md.
  *
  * Os componentes usam só os tokens semânticos (bg-paper, text-ink, border-rule...):
- * o modo escuro troca os valores aqui e nenhum componente precisa de `dark:`.
+ * o tema claro troca os valores aqui e nenhum componente precisa de `dark:`.
  */
 
 :root {
-  color-scheme: light;
-  --paper: #f5f1e8;
-  --surface: #fbf8f2;
-  --sunken: #ece6da;
-  --ink: #1e1a15;
-  --ink-2: #574f45;
-  --ink-3: #6e6458;
-  --rule: #dcd4c6;
-  --rule-strong: #8c806e;
-  --accent: #a3441c;
-  --accent-hover: #8a3815;
-  --accent-soft: #f3e3d7;
-  --on-accent: #fffbf6;
-  --success: #2f6b3f;
-  --success-soft: #e2eedf;
-  --warning: #7f5400;
-  --warning-soft: #f5ebd3;
-  --danger: #a12a2a;
-  --danger-soft: #f6deda;
+  color-scheme: dark;
+  --paper: #0d0b0a;
+  --surface: #17120f;
+  --sunken: #211a16;
+  --ink: #f5efe8;
+  --ink-2: #b9ada2;
+  --ink-3: #9a8d82;
+  --rule: #2e2520;
+  --rule-strong: #7f7067;
+  --accent: #ff6a2b;
+  --accent-hover: #ff8752;
+  --accent-soft: #3b1d0f;
+  --on-accent: #160904;
+  --success: #6fcf8a;
+  --success-soft: #11261a;
+  --warning: #f2c25c;
+  --warning-soft: #2e2410;
+  --danger: #ff8f80;
+  --danger-soft: #3a1a16;
+  /* Brilho do destaque (fundo do topo, botão principal). Não é texto. */
+  --glow: rgb(255 90 31 / 0.22);
+  --glow-strong: rgb(255 90 31 / 0.45);
 }
 
-/*
- * Sem escolha salva: segue o sistema. Escolha salva: data-theme no <html> manda.
- * Os dois blocos escuros são idênticos de propósito (CSS não tem mixin nativo);
- * o teste de contraste falha se eles divergirem.
- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --paper: #171411;
-    --surface: #1f1b17;
-    --sunken: #110f0d;
-    --ink: #eee7db;
-    --ink-2: #b5ab9c;
-    --ink-3: #8c8275;
-    --rule: #342e28;
-    --rule-strong: #7a6f62;
-    --accent: #e58a5c;
-    --accent-hover: #f0a27a;
-    --accent-soft: #3a2519;
-    --on-accent: #1a120c;
-    --success: #7dbb8a;
-    --success-soft: #1e2c21;
-    --warning: #e0b45c;
-    --warning-soft: #322914;
-    --danger: #ee8a80;
-    --danger-soft: #3a1e1b;
-  }
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #171411;
-  --surface: #1f1b17;
-  --sunken: #110f0d;
-  --ink: #eee7db;
-  --ink-2: #b5ab9c;
-  --ink-3: #8c8275;
-  --rule: #342e28;
-  --rule-strong: #7a6f62;
-  --accent: #e58a5c;
-  --accent-hover: #f0a27a;
-  --accent-soft: #3a2519;
-  --on-accent: #1a120c;
-  --success: #7dbb8a;
-  --success-soft: #1e2c21;
-  --warning: #e0b45c;
-  --warning-soft: #322914;
-  --danger: #ee8a80;
-  --danger-soft: #3a1e1b;
+:root[data-theme='light'] {
+  color-scheme: light;
+  --paper: #fbf7f3;
+  --surface: #ffffff;
+  --sunken: #f3ebe4;
+  --ink: #17110d;
+  --ink-2: #594d44;
+  --ink-3: #6c5f55;
+  --rule: #e8ddd4;
+  --rule-strong: #8c7c70;
+  --accent: #b33a0a;
+  --accent-hover: #9a3412;
+  --accent-soft: #ffe7da;
+  --on-accent: #ffffff;
+  --success: #1f7a3f;
+  --success-soft: #e3f4e8;
+  --warning: #855600;
+  --warning-soft: #fdf0d5;
+  --danger: #b42318;
+  --danger-soft: #fde4e1;
+  --glow: rgb(255 106 43 / 0.16);
+  --glow-strong: rgb(194 65 12 / 0.3);
 }
 
 /*
@@ -86,23 +64,23 @@
  * (o código não muda de cor ao trocar o tema). Contraste validado em contrast.test.ts.
  */
 html:root {
-  --editor-bg: #1c1a17;
-  --editor-bar: #25221e;
-  --editor-rule: #3a352f;
-  --editor-text: #ebe3d5;
-  --editor-gutter: #8d8478;
-  --editor-label: #b9b0a2;
-  --editor-comment: #9d9384;
-  --editor-keyword: #f2a378;
+  --editor-bg: #141010;
+  --editor-bar: #1d1714;
+  --editor-rule: #33291f;
+  --editor-text: #f0e8de;
+  --editor-gutter: #8f8278;
+  --editor-label: #bcb0a5;
+  --editor-comment: #a09184;
+  --editor-keyword: #ff8752;
   --editor-string: #b5d48f;
-  --editor-number: #e8bf6a;
+  --editor-number: #f2c25c;
   --editor-type: #8fc8e6;
-  --editor-caret: #f2a378;
+  --editor-caret: #ff8752;
 }
 
 /*
  * Impressão / PDF: sempre o tema claro, em papel branco, seja qual for o tema da tela.
- * Especificidade (html:root:root) acima dos blocos escuros.
+ * Especificidade (html:root:root) acima dos blocos de tema.
  */
 @media print {
   html:root:root {
@@ -115,10 +93,12 @@ html:root {
     --ink-3: #5f564b;
     --rule: #d6cfc2;
     --rule-strong: #8c806e;
-    --accent: #a3441c;
-    --accent-hover: #8a3815;
-    --accent-soft: #f3e3d7;
-    --on-accent: #fffbf6;
+    --accent: #c2410c;
+    --accent-hover: #9a3412;
+    --accent-soft: #ffe7da;
+    --on-accent: #ffffff;
+    --glow: transparent;
+    --glow-strong: transparent;
     --success: #2f6b3f;
     --success-soft: #e2eedf;
     --warning: #7f5400;
@@ -173,8 +153,11 @@ html:root {
   --color-editor-type: var(--editor-type);
   --color-editor-caret: var(--editor-caret);
 
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-glow: var(--glow);
+  --color-glow-strong: var(--glow-strong);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
@@ -197,13 +180,14 @@ html:root {
   --text-4xl: 3.0625rem;
   --text-4xl--line-height: 1.05;
 
-  /* Cantos discretos: nada de pílulas em tudo. */
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 8px;
+  /* Cantos macios: chips 6px, botões e campos 10px, cartões 18px. */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
 
-  /* Uma única sombra, só para elementos que flutuam (menus, diálogos). */
-  --shadow-float: 0 1px 2px rgb(30 26 21 / 0.08), 0 8px 24px -8px rgb(30 26 21 / 0.18);
+  /* Sombra do que flutua (menus, diálogos) e brilho do botão principal. */
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -12px rgb(0 0 0 / 0.5);
+  --shadow-glow: 0 8px 30px -6px var(--glow-strong);
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --default-transition-duration: 140ms;
@@ -241,9 +225,8 @@ html:root {
   h2,
   h3 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
     text-wrap: balance;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   p {

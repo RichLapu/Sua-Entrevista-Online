@@ -35,7 +35,7 @@ export function DataSection({ onCleared }: { onCleared: () => void }) {
   function clear() {
     clearAllData(stores())
     getSessionRepository().invalidate()
-    applyTheme('system')
+    applyTheme('dark')
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT))
     setConfirming(false)
     setMessage({ tone: 'success', text: t.settings.cleared })

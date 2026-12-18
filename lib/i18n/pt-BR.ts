@@ -22,7 +22,10 @@ export const ptBR = {
   home: {
     eyebrow: 'Simulador de entrevistas, para qualquer área',
     lede: 'Diga a vaga e o nível. A IA monta perguntas do jeito que um entrevistador faria, você responde, e recebe um retorno franco sobre cada resposta: o que funcionou, o que faltou e o que estudar.',
+    /** Trecho do slogan (t.app.tagline) que ganha a cor de destaque. */
+    taglineHighlight: 'antes',
     cta: 'Montar meu teste',
+    seeSample: 'Ver um exemplo',
     ctaHint: 'Leva menos de um minuto. Sem cadastro.',
     points: [
       { title: 'Qualquer profissão', body: 'Contabilidade, saúde, vendas, tecnologia.' },
@@ -45,7 +48,6 @@ export const ptBR = {
   },
   theme: {
     label: 'Tema',
-    system: 'Automático',
     light: 'Claro',
     dark: 'Escuro',
     switchTo: (name: string) => `Tema: ${name}. Clique para trocar.`,

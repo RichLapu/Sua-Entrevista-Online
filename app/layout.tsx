@@ -1,21 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Public_Sans } from 'next/font/google'
+import { Inter, Space_Grotesk } from 'next/font/google'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { locale, t } from '@/lib/i18n'
 import { THEME_SCRIPT } from '@/lib/theme'
 import './globals.css'
 
-const fraunces = Fraunces({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  variable: '--font-fraunces',
-  axes: ['opsz'],
-  style: ['normal', 'italic'],
+  variable: '--font-space-grotesk',
 })
 
-const publicSans = Public_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-public-sans',
+  variable: '--font-inter',
 })
 
 export const metadata: Metadata = {
@@ -24,17 +22,14 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f1e8' },
-    { media: '(prefers-color-scheme: dark)', color: '#171411' },
-  ],
+  themeColor: '#0d0b0a',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang={locale}
-      className={`${fraunces.variable} ${publicSans.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

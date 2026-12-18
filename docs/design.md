@@ -1,51 +1,52 @@
 # Especificação visual
 
-**Em uma frase:** o caderno de um mentor exigente: papel quente, tinta escura e um único destaque terracota usado como marca-texto.
+**Em uma frase:** Brasa: fundo quase preto, texto claro e um único destaque laranja que brilha, para um público de 20 a 45 anos.
 
 A versão viva está em `/design` (guia visual da aplicação). A fonte única dos tokens é `app/globals.css`; o contraste é verificado em `lib/design/contrast.test.ts`.
 
 ## Princípios
 
-- **Um destaque só.** Terracota marca ação principal, foco e o que pede atenção. Nada mais é colorido.
-- **Filetes, não sombras.** Conteúdo se separa com linhas de 1px. Sombra só no que flutua.
-- **Serifa para voz, sans para leitura.** Fraunces em títulos e números de destaque; Public Sans no resto.
+- **Escuro por padrão.** Sem nada salvo, o site abre escuro. O claro é uma escolha no botão de tema e fica salvo no navegador.
+- **Um destaque só.** Laranja marca ação principal, foco e o que pede atenção. Nada mais é colorido.
+- **Brilho só no principal.** O botão principal e a marca têm um brilho laranja (`shadow-glow`); o topo da página inicial tem um brilho de fundo decorativo.
 - **Mostrar o produto em vez de adjetivos.** Exemplos reais de pergunta e retorno no lugar de promessas.
-- **Componentes não conhecem o tema.** Usam tokens semânticos; o modo escuro troca só os valores.
+- **Componentes não conhecem o tema.** Usam tokens semânticos; o tema claro troca só os valores.
 
 ## Cores
 
-| Token               | Claro                 | Escuro                | Uso                      |
+| Token               | Escuro (padrão)       | Claro                 | Uso                      |
 | ------------------- | --------------------- | --------------------- | ------------------------ |
-| `paper`             | `#f5f1e8`             | `#171411`             | Fundo                    |
-| `surface`           | `#fbf8f2`             | `#1f1b17`             | Cartões e campos         |
-| `sunken`            | `#ece6da`             | `#110f0d`             | Hover, áreas recuadas    |
-| `rule`              | `#dcd4c6`             | `#342e28`             | Divisórias               |
-| `rule-strong`       | `#8c806e`             | `#7a6f62`             | Borda de campos (≥ 3:1)  |
-| `ink`               | `#1e1a15`             | `#eee7db`             | Texto principal          |
-| `ink-2`             | `#574f45`             | `#b5ab9c`             | Texto secundário         |
-| `ink-3`             | `#6e6458`             | `#8c8275`             | Legendas (ainda ≥ 4.5:1) |
-| `accent`            | `#a3441c`             | `#e58a5c`             | Ação, foco, marca        |
-| `accent-soft`       | `#f3e3d7`             | `#3a2519`             | Seleção                  |
-| `success` / `-soft` | `#2f6b3f` / `#e2eedf` | `#7dbb8a` / `#1e2c21` | Acerto                   |
-| `warning` / `-soft` | `#7f5400` / `#f5ebd3` | `#e0b45c` / `#322914` | Atenção                  |
-| `danger` / `-soft`  | `#a12a2a` / `#f6deda` | `#ee8a80` / `#3a1e1b` | Erro                     |
+| `paper`             | `#0d0b0a`             | `#fbf7f3`             | Fundo                    |
+| `surface`           | `#17120f`             | `#ffffff`             | Cartões e campos         |
+| `sunken`            | `#211a16`             | `#f3ebe4`             | Hover, áreas recuadas    |
+| `rule`              | `#2e2520`             | `#e8ddd4`             | Divisórias               |
+| `rule-strong`       | `#7f7067`             | `#8c7c70`             | Borda de campos (≥ 3:1)  |
+| `ink`               | `#f5efe8`             | `#17110d`             | Texto principal          |
+| `ink-2`             | `#b9ada2`             | `#594d44`             | Texto secundário         |
+| `ink-3`             | `#9a8d82`             | `#6c5f55`             | Legendas (ainda ≥ 4.5:1) |
+| `accent`            | `#ff6a2b`             | `#b33a0a`             | Ação, foco, marca        |
+| `accent-soft`       | `#3b1d0f`             | `#ffe7da`             | Seleção                  |
+| `success` / `-soft` | `#6fcf8a` / `#11261a` | `#1f7a3f` / `#e3f4e8` | Acerto                   |
+| `warning` / `-soft` | `#f2c25c` / `#2e2410` | `#855600` / `#fdf0d5` | Atenção                  |
+| `danger` / `-soft`  | `#ff8f80` / `#3a1a16` | `#b42318` / `#fde4e1` | Erro                     |
+| `glow` / `-strong`  | laranja a 22% / 45%   | laranja a 16% / 30%   | Brilho (não é texto)     |
 
-O escuro é uma paleta própria (grafite quente), não uma inversão. O destaque fica mais claro e menos saturado para manter contraste sem brilhar.
+No claro, o laranja fica mais fechado para passar AA sobre fundo claro. A impressão usa sempre a paleta clara, sem brilho.
 
 ## Tipografia
 
-- Títulos: **Fraunces** (variável, eixo `opsz`), semibold, `text-wrap: balance`.
-- Texto: **Public Sans** (variável).
+- Títulos: **Space Grotesk**, negrito, `letter-spacing: -0.025em`, `text-wrap: balance`.
+- Texto: **Inter**.
 - Código: monoespaçada do sistema.
-- Escala (~1,25, corpo de 17px): xs 13 · sm 15 · base 17 · lg 20 · xl 25 · 2xl 31 · 3xl 39 · 4xl 49.
+- Escala (~1,25, corpo de 17px): xs 13 · sm 15 · base 17 · lg 20 · xl 25 · 2xl 31 · 3xl 39 · 4xl 49. O título da página inicial cresce com a tela (até 68px).
 - Corpo com entrelinha de 1,65 e medida máxima de 40rem, pensado para respostas longas.
 
 ## Espaço, cantos, movimento
 
 - Grade de 4px (escala padrão do Tailwind). Página: 72rem. Texto corrido: 40rem.
-- Raios: 3px (chips), 5px (botões e campos), 8px (cartões). Sem pílulas.
-- Uma sombra (`shadow-float`), só para menus e diálogos.
-- Transições de 140ms, curva suave de saída; zeradas com `prefers-reduced-motion`.
+- Raios: 6px (chips), 10px (botões e campos), 18px (cartões).
+- Sombras: `shadow-float` para o que flutua; `shadow-glow` só no botão principal.
+- Transições de 140ms, curva suave de saída; zeradas com `prefers-reduced-motion`. O botão principal sobe 2px no hover.
 - Foco: contorno de 2px na cor de destaque, com recuo de 3px, só no teclado (`:focus-visible`).
 
 ## Componentes base

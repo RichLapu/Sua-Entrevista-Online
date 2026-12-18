@@ -3,11 +3,9 @@
 import { type ChangeEvent, type KeyboardEvent, useId, useRef } from 'react'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/field'
-import { EditorBar } from '@/components/ui/code-block'
+import { CodeEditor } from '@/components/ui/code-editor'
 import { Notice } from '@/components/ui/notice'
-import { languageLabel } from '@/lib/code/highlight'
 import { t } from '@/lib/i18n'
-import { cn } from '@/lib/utils/cn'
 import {
   ANSWER_TEXT_MAX,
   type AppError,
@@ -180,20 +178,7 @@ function AnswerBox({
         )}
       </div>
       {isCode ? (
-        <div className="overflow-hidden rounded-lg border border-editor-rule bg-editor-bg">
-          <EditorBar title={languageLabel(codeLanguage)} />
-          <Textarea
-            {...textareaProps}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            className={cn(
-              // `!`: o `cn` só concatena, e estas classes precisam vencer as do campo comum.
-              'rounded-none! border-0! bg-editor-bg! font-mono text-sm leading-6 caret-editor-caret [tab-size:4] placeholder:text-editor-gutter! focus-visible:outline-offset-[-3px]',
-              locked ? 'text-editor-label!' : 'text-editor-text!',
-            )}
-          />
-        </div>
+        <CodeEditor {...textareaProps} language={codeLanguage} />
       ) : (
         <Textarea {...textareaProps} className={locked ? 'bg-paper text-ink-2' : undefined} />
       )}

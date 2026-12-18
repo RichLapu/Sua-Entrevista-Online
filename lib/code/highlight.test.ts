@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Token, highlight, languageLabel } from './highlight'
+import { type Token, highlight, languageLabel, toLines } from './highlight'
 
 const of = (tokens: Token[], type: Token['type']) =>
   tokens.filter((t) => t.type === type).map((t) => t.text)
@@ -60,5 +60,19 @@ describe('languageLabel', () => {
     expect(languageLabel('ts')).toBe('TypeScript')
     expect(languageLabel('c#')).toBe('C#')
     expect(languageLabel(' Elixir ')).toBe('Elixir')
+  })
+})
+
+describe('toLines', () => {
+  it('quebra tokens que atravessam linhas e mantém linhas vazias', () => {
+    const lines = toLines(highlight('/* a\nb */\n\nx = 1\n', 'js'))
+    expect(lines.map((l) => l.map((t) => t.text).join(''))).toEqual([
+      '/* a',
+      'b */',
+      '',
+      'x = 1',
+      '',
+    ])
+    expect(lines[1]![0]).toEqual({ type: 'comment', text: 'b */' })
   })
 })

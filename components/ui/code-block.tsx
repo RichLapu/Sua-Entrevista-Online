@@ -5,7 +5,7 @@ import { type TokenType, highlight, languageLabel } from '@/lib/code/highlight'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils/cn'
 
-const TOKEN_CLASS: Record<TokenType, string | undefined> = {
+export const TOKEN_CLASS: Record<TokenType, string | undefined> = {
   plain: undefined,
   comment: 'text-editor-comment italic',
   string: 'text-editor-string',

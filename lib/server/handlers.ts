@@ -8,17 +8,22 @@ import { serverEnv } from './env'
 import { clientIp, errorResponse, handleError, isSameOrigin, json, readJson } from './http'
 import { type RateLimiter, createRateLimiter } from './rate-limit'
 
-export type ProviderFactory = (apiKey: string, models: Record<ModelTier, string>) => AIProvider
+export type ProviderFactory = (
+  apiKey: string,
+  models: Record<ModelTier, string>,
+  fallbackModel?: string,
+) => AIProvider
 
 export type HandlerDeps = {
   createProvider: ProviderFactory
   rateLimit: RateLimiter
-  env: () => { apiKey?: string; models: Record<ModelTier, string> }
+  env: () => { apiKey?: string; models: Record<ModelTier, string>; fallbackModel?: string }
   timeoutMs: number
 }
 
 const defaultDeps = (timeoutMs: number): HandlerDeps => ({
-  createProvider: (apiKey, models) => new GeminiProvider({ apiKey, models }),
+  createProvider: (apiKey, models, fallbackModel) =>
+    new GeminiProvider({ apiKey, models, fallbackModel }),
   // 12 por minuto por IP: folga para uma entrevista, freio para rajadas.
   rateLimit: createRateLimiter({ limit: 12, windowMs: 60_000 }),
   env: serverEnv,
@@ -57,7 +62,11 @@ async function prepare<T>(
 
   const body = await readJson(request, schema, maxBytes)
   if (!body.ok) return body
-  return { ok: true, provider: deps.createProvider(apiKey, env.models), data: body.data }
+  return {
+    ok: true,
+    provider: deps.createProvider(apiKey, env.models, env.fallbackModel),
+    data: body.data,
+  }
 }
 
 function timeoutSignal(request: Request, ms: number): AbortSignal {
@@ -78,7 +87,7 @@ export function createGenerateHandler(deps: HandlerDeps = defaultDeps(50_000)) {
       if (result.status === 'needs_clarification') {
         return errorResponse('needs_clarification', { detail: result.reason })
       }
-      return json({ questions: result.questions })
+      return json({ questions: result.questions, profile: result.profile })
     } catch (error) {
       return handleError(error, 'generate')
     }

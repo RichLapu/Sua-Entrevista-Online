@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { QUESTION_TYPES, STAR_PARTS, STAR_STATUSES } from '@/lib/schemas'
+import { LEVELS, QUESTION_TYPES, STAR_PARTS, STAR_STATUSES } from '@/lib/schemas'
 
 /**
  * Formato que pedimos ao modelo. É "achatado" de propósito: o suporte do Gemini a unions
@@ -48,6 +48,16 @@ export const RawGeneration = z.object({
     300,
     'Se needs_clarification: pedido curto e gentil de ajuste da vaga.',
   ).nullable(),
+  role: text(
+    120,
+    'Título da vaga em uma linha, como aparece no anúncio (ex.: "Desenvolvedor(a) Web Fullstack"). Se a vaga foi informada, repita-a.',
+  ).nullable(),
+  level: z
+    .enum(LEVELS)
+    .nullable()
+    .describe(
+      'Nível da vaga. Se o nível foi informado, repita-o; senão, identifique pelo anúncio.',
+    ),
   questions: z.array(RawQuestion).max(15),
 })
 export type RawGeneration = z.infer<typeof RawGeneration>

@@ -11,6 +11,7 @@ import { ScoreBar } from '@/components/ui/score-bar'
 import { ScoreRing } from '@/components/ui/score-ring'
 import { useTestSession } from '@/lib/hooks/use-test-session'
 import { locale, t } from '@/lib/i18n'
+import { levelLabel, roleLabel } from '@/lib/i18n/profile'
 import type { Answer, Question, Session } from '@/lib/schemas'
 import { type QuestionResult, computeResults } from '@/lib/session/results'
 import { startRetrySession, startSession } from '@/lib/session/start'
@@ -79,8 +80,8 @@ export function Results({ session, sample = false }: { session: Session; sample?
         />
         <div>
           <p className="text-sm text-ink-2">
-            <span className="font-semibold text-ink">{config.role}</span> ·{' '}
-            {t.levels[config.level].label} · {t.modes[config.mode].label}
+            <span className="font-semibold text-ink">{roleLabel(config.role)}</span> ·{' '}
+            {levelLabel(config.level)} · {t.modes[config.mode].label}
           </p>
           {/* No exemplo, a página já tem o seu próprio h1. */}
           {!sample && <h1 className="sr-only">{t.results.title}</h1>}

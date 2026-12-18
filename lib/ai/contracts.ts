@@ -5,20 +5,24 @@ import {
   BehavioralQuestion,
   CodeQuestion,
   Evaluation,
+  JobProfile,
   Language,
   Level,
   OpenQuestion,
   QuestionList,
+  Role,
   SituationalQuestion,
   TestConfig,
+  TestSetup,
 } from '@/lib/schemas'
 
 /** Contratos HTTP de /api/generate e /api/evaluate. Cliente e servidor usam os mesmos. */
 
-export const GenerateRequest = z.object({ config: TestConfig })
+/** Com anúncio, cargo e nível podem vir em branco: a IA os identifica e devolve em `profile`. */
+export const GenerateRequest = z.object({ config: TestSetup })
 export type GenerateRequest = z.infer<typeof GenerateRequest>
 
-export const GenerateResponse = z.object({ questions: QuestionList })
+export const GenerateResponse = z.object({ questions: QuestionList, profile: JobProfile })
 export type GenerateResponse = z.infer<typeof GenerateResponse>
 
 const answerText = z.string().trim().min(1).max(ANSWER_TEXT_MAX)
@@ -26,8 +30,10 @@ const answerText = z.string().trim().min(1).max(ANSWER_TEXT_MAX)
 export const EvaluateRequest = z.object({
   context: z.object({
     level: Level,
-    role: TestConfig.shape.role,
+    role: Role,
     language: Language,
+    /** Anúncio da vaga, quando houver: a correção e a resposta ideal seguem o que ele pede. */
+    jobPosting: TestConfig.shape.jobPosting,
   }),
   /** Só questões abertas passam pela IA; as objetivas são corrigidas no navegador. */
   question: z.discriminatedUnion('type', [

@@ -13,8 +13,9 @@ export type StoreResult<T> = { ok: true; value: T } | { ok: false; error: StoreE
 
 export type SessionSummary = {
   id: string
-  role: string
-  level: Level
+  /** Cargo e nível só faltam numa sessão que ainda está gerando a partir do anúncio. */
+  role?: string
+  level?: Level
   mode: Mode
   status: SessionStatus
   /** Nota geral de sessões concluídas; null nas demais. */

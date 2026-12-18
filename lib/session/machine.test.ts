@@ -2,16 +2,17 @@ import { describe, expect, it } from 'vitest'
 import type { AppError, Session } from '@/lib/schemas'
 import { Session as SessionSchema } from '@/lib/schemas'
 import {
-  NOW,
   evaluation,
   interviewConfig,
   interviewQuestions,
   later,
+  NOW,
   quizConfig,
   quizQuestions,
+  withoutProfile,
 } from '@/lib/test/fixtures'
 import { canFinish, createSession, transition } from './machine'
-import { gradeObjective, progress } from './selectors'
+import { evaluationInput, gradeObjective, progress } from './selectors'
 
 const networkError: AppError = { code: 'network', message: 'Sem conexão.', retryable: true }
 
@@ -53,6 +54,31 @@ describe('geração', () => {
     const retried = transition(failed, { type: 'RETRY_GENERATION', now: later(2) })
     expect(retried.status).toBe('generating')
     expect(retried.error).toBeUndefined()
+  })
+
+  it('preenche cargo e nível identificados no anúncio', () => {
+    const rest = withoutProfile(quizConfig)
+    const fromPosting = { ...rest, jobPosting: 'Anúncio da vaga' }
+    const s = transition(createSession(fromPosting, 's1', NOW), {
+      type: 'GENERATION_SUCCEEDED',
+      questions: quizQuestions,
+      profile: { role: 'Analista Fiscal', level: 'pleno' },
+      now: later(1),
+    })
+    expect(s.config.role).toBe('Analista Fiscal')
+    expect(s.config.level).toBe('pleno')
+    expect(SessionSchema.safeParse(s).success).toBe(true)
+  })
+
+  it('o cargo e o nível informados prevalecem sobre os do anúncio', () => {
+    const s = transition(createSession(quizConfig, 's1', NOW), {
+      type: 'GENERATION_SUCCEEDED',
+      questions: quizQuestions,
+      profile: { role: 'Outro cargo', level: 'senior' },
+      now: later(1),
+    })
+    expect(s.config.role).toBe(quizConfig.role)
+    expect(s.config.level).toBe(quizConfig.level)
   })
 
   it('ignora lista de questões vazia', () => {
@@ -150,6 +176,24 @@ describe('entrevista', () => {
         now: NOW,
       }),
     ).toBe(s)
+  })
+
+  it('o pedido de avaliação leva o anúncio da vaga quando houver', () => {
+    let s = startedInterview()
+    s = { ...s, config: { ...s.config, jobPosting: 'Requisitos: triagem.' } }
+    s = transition(s, { type: 'ANSWER', questionId: 'i1', answer: text('Avalio.'), now: NOW })
+    s = transition(s, {
+      type: 'SUBMIT_FOR_EVALUATION',
+      questionId: 'i1',
+      target: 'answer',
+      now: NOW,
+    })
+    expect(evaluationInput(s)?.context).toEqual({
+      level: interviewConfig.level,
+      role: interviewConfig.role,
+      language: interviewConfig.language,
+      jobPosting: 'Requisitos: triagem.',
+    })
   })
 
   it('avalia, cria follow-up, avalia o follow-up e termina', () => {

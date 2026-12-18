@@ -9,6 +9,7 @@ import { ProgressTicks, type TickState } from '@/components/ui/progress-ticks'
 import { CodeBlock } from '@/components/ui/code-block'
 import { type SessionAction, useTestSession } from '@/lib/hooks/use-test-session'
 import { t } from '@/lib/i18n'
+import { levelLabel, roleLabel } from '@/lib/i18n/profile'
 import { type Session, isAnswered, isObjective } from '@/lib/schemas'
 import { canFinish } from '@/lib/session/machine'
 import { saveLastConfig } from '@/lib/storage/prefs'
@@ -222,8 +223,8 @@ function QuestionScreen({
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-sm text-ink-2">
-            <span className="font-semibold text-ink">{config.role}</span> ·{' '}
-            {t.levels[config.level].label} · {t.modes[config.mode].label}
+            <span className="font-semibold text-ink">{roleLabel(config.role)}</span> ·{' '}
+            {levelLabel(config.level)} · {t.modes[config.mode].label}
           </p>
           {config.timerMinutes && session.startedAt && (
             <Timer startedAt={session.startedAt} minutes={config.timerMinutes} />

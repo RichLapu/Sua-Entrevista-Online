@@ -92,3 +92,13 @@ export function evaluation(overrides: Partial<Evaluation> = {}): Evaluation {
     ...overrides,
   }
 }
+
+/** Configuração sem cargo e nível, como chega quando a pessoa só cola o anúncio. */
+export function withoutProfile({ role, level, ...rest }: TestConfig) {
+  void role
+  void level
+  return rest
+}
+
+/** Perfil que a API devolve com as questões. Nos testes, o cargo digitado prevalece. */
+export const generatedProfile = { role: 'Enfermeiro', level: 'junior' } as const

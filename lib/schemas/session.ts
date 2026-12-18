@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Answer } from './answer'
-import { TestConfig } from './config'
+import { TestSetup } from './config'
 import { Evaluation } from './evaluation'
 import { Question } from './question'
 
@@ -74,7 +74,8 @@ export const Session = z.object({
   id: z.string().min(1).max(64),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
-  config: TestConfig,
+  /** Cargo e nível podem faltar só até a geração, que os identifica no anúncio. */
+  config: TestSetup,
   status: SessionStatus,
   questions: z.array(Question).max(15),
   items: z.record(z.string(), ItemState),

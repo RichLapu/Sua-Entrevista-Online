@@ -49,7 +49,7 @@ describe('toProviderSchema', () => {
       required: string[]
       properties: Record<string, { enum?: string[]; description?: string }>
     }
-    expect(schema.required).toEqual(['status', 'clarification', 'questions'])
+    expect(schema.required).toEqual(['status', 'clarification', 'role', 'level', 'questions'])
     expect(schema.properties.status?.enum).toEqual(['ok', 'needs_clarification'])
     expect(schema.properties.status?.description).toContain('needs_clarification')
   })

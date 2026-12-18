@@ -1,11 +1,13 @@
 import type { ZodType } from 'zod'
 import {
   Evaluation,
+  JobProfile,
   type Question,
   QuestionList,
   type QuestionType,
   STAR_PARTS,
   type TestConfig,
+  type TestSetup,
 } from '@/lib/schemas'
 import type { EvaluateRequest } from './contracts'
 import { AIError } from './errors'
@@ -82,11 +84,12 @@ function validate<Raw, Out>(
 // Geração
 
 export type GenerateResult =
-  { status: 'ok'; questions: Question[] } | { status: 'needs_clarification'; reason: string }
+  | { status: 'ok'; questions: Question[]; profile: JobProfile }
+  | { status: 'needs_clarification'; reason: string }
 
 export async function generateTest(
   provider: AIProvider,
-  config: TestConfig,
+  config: TestSetup,
   signal?: AbortSignal,
 ): Promise<GenerateResult> {
   return requestStructured(
@@ -107,12 +110,34 @@ export async function generateTest(
           raw.clarification?.trim().slice(0, 300) || 'Revise o nome da vaga e tente de novo.'
         return { ok: true, value: { status: 'needs_clarification', reason } }
       }
+      const profile = resolveProfile(config, raw)
+      if (!profile.ok) return profile
       const questions = toQuestions(raw.questions, config)
       return questions.ok
-        ? { ok: true, value: { status: 'ok', questions: questions.value } }
+        ? { ok: true, value: { status: 'ok', questions: questions.value, profile: profile.value } }
         : questions
     },
   )
+}
+
+/**
+ * Cargo e nível do teste. O que a pessoa informou sempre vale; o que faltou vem da IA,
+ * que os leu no anúncio. Sem eles a saída volta para correção.
+ */
+export function resolveProfile(
+  config: TestSetup,
+  raw: Pick<RawGeneration, 'role' | 'level'>,
+): Step<JobProfile> {
+  const parsed = JobProfile.safeParse({
+    // Título em uma linha: quebras viram espaço e o excesso é cortado.
+    role: config.role ?? raw.role?.replace(/\s+/g, ' ').trim().slice(0, 120),
+    level: config.level ?? raw.level,
+  })
+  if (parsed.success) return { ok: true, value: parsed.data }
+  return {
+    ok: false,
+    issue: 'preencha "role" com o título da vaga e "level" com o nível, identificados no anúncio.',
+  }
 }
 
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e', 'f']
@@ -121,7 +146,10 @@ const OPTION_IDS = ['a', 'b', 'c', 'd', 'e', 'f']
  * Converte a saída achatada no `Question` do domínio. Os ids são atribuídos aqui:
  * não confiamos em ids vindos do modelo.
  */
-export function toQuestions(raw: RawQuestion[], config: TestConfig): Step<Question[]> {
+export function toQuestions(
+  raw: RawQuestion[],
+  config: Pick<TestConfig, 'questionCount' | 'questionTypes'>,
+): Step<Question[]> {
   if (raw.length < config.questionCount) {
     return {
       ok: false,

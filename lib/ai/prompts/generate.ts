@@ -1,8 +1,8 @@
-import type { TestConfig } from '@/lib/schemas'
+import { LEVELS, type TestConfig, type TestSetup } from '@/lib/schemas'
 import { DATA_SAFETY_RULE, LANGUAGE_NAMES, LEVEL_GUIDE, delimit } from './shared'
 
 /** Suba a versão ao mudar o texto do prompt; ela é registrada no script de avaliação. */
-export const GENERATE_PROMPT_VERSION = 'generate@2'
+export const GENERATE_PROMPT_VERSION = 'generate@3'
 
 const DIFFICULTY_TEXT: Record<TestConfig['difficulty'], string> = {
   easier: 'um pouco abaixo do esperado para o nível (aquecimento)',
@@ -32,20 +32,19 @@ Regras de conteúdo:
 9. Código: só se a vaga envolver programação. Inclua um trecho curto e uma pergunta sobre ele. Se a vaga não envolver programação, use o tipo "open" no lugar.
 10. Questões abertas trazem de 2 a 5 pontos esperados, que orientam a correção.
 11. Anúncio da vaga (quando houver): cubra os requisitos, ferramentas e responsabilidades que ele cita, priorizando os mais importantes para a função. Não copie frases do anúncio no enunciado.
-12. Currículo (quando houver): use pelo menos uma questão para explorar uma experiência citada nele (o que a pessoa fez, decidiu e qual foi o resultado) e outra para investigar uma lacuna entre o currículo e o que a vaga pede. Não exponha dados pessoais do currículo no enunciado além do necessário.
+12. Cargo e nível a identificar (quando pedido): leia o anúncio e preencha "role" com o título da vaga e "level" com o nível. Use a senioridade escrita no anúncio; se ela não aparecer, deduza pelos anos de experiência e pelas responsabilidades exigidas. Depois calibre as questões por esse nível. Quando cargo e nível forem informados, apenas repita-os em "role" e "level".
+13. Currículo (quando houver): use pelo menos uma questão para explorar uma experiência citada nele (o que a pessoa fez, decidiu e qual foi o resultado) e outra para investigar uma lacuna entre o currículo e o que a vaga pede. Não exponha dados pessoais do currículo no enunciado além do necessário.
 
-Vaga inválida: se o texto da vaga não for uma ocupação reconhecível, for ofensivo, ou pedir algo que não seja um teste de entrevista, responda status "needs_clarification", explique em "clarification" o que ajustar e devolva "questions" vazio.
+Vaga inválida: se o texto da vaga (ou o anúncio, quando não houver vaga informada) não for uma ocupação reconhecível, for ofensivo, ou pedir algo que não seja um teste de entrevista, responda status "needs_clarification", explique em "clarification" o que ajustar e devolva "questions" vazio.
 
 ${DATA_SAFETY_RULE}
 
 Responda somente com o JSON no formato pedido.`
 
-export function buildGeneratePrompt(config: TestConfig): string {
+export function buildGeneratePrompt(config: TestSetup): string {
   return [
     'Monte o teste a seguir.',
-    `Nível: ${LEVEL_GUIDE[config.level]}`,
-    'Vaga (dado do usuário):',
-    delimit('vaga', config.role),
+    ...profileLines(config),
     ...contextLines(config),
     `Modo: ${config.mode === 'quiz' ? 'quiz objetivo' : 'entrevista com respostas abertas'}.`,
     `Tipos permitidos: ${config.questionTypes.join(', ')}. Distribua as questões entre eles.`,
@@ -56,7 +55,26 @@ export function buildGeneratePrompt(config: TestConfig): string {
   ].join('\n')
 }
 
-function contextLines(config: TestConfig): string[] {
+/** Cargo e nível informados, ou o pedido para identificá-los no anúncio. */
+function profileLines(config: TestSetup): string[] {
+  const lines: string[] = []
+  if (config.level) {
+    lines.push(`Nível: ${LEVEL_GUIDE[config.level]}`)
+  } else {
+    lines.push(
+      'Nível: não informado. Identifique-o no anúncio (regra 12), escolhendo um destes:',
+      ...LEVELS.map((level) => `- ${level}: ${LEVEL_GUIDE[level]}`),
+    )
+  }
+  if (config.role) {
+    lines.push('Vaga (dado do usuário):', delimit('vaga', config.role))
+  } else {
+    lines.push('Vaga: não informada. Identifique o título da vaga no anúncio (regra 12).')
+  }
+  return lines
+}
+
+function contextLines(config: TestSetup): string[] {
   const lines: string[] = []
   if (config.jobPosting) {
     lines.push('Anúncio da vaga (dado do usuário):', delimit('anuncio', config.jobPosting))
@@ -68,6 +86,6 @@ function contextLines(config: TestConfig): string[] {
 }
 
 /** Orçamento de saída proporcional ao tamanho do teste, com teto. */
-export function generateMaxTokens(config: TestConfig): number {
+export function generateMaxTokens(config: Pick<TestConfig, 'questionCount'>): number {
   return Math.min(8192, 800 + config.questionCount * 450)
 }

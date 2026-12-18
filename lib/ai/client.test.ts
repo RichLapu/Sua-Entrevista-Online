@@ -11,10 +11,11 @@ function fakeFetch(status: number, body: unknown) {
 }
 
 describe('cliente da API', () => {
-  it('devolve as questões validadas', async () => {
-    const fetch = fakeFetch(200, { questions: quizQuestions })
+  it('devolve as questões validadas e o cargo e nível do teste', async () => {
+    const profile = { role: quizConfig.role, level: quizConfig.level }
+    const fetch = fakeFetch(200, { questions: quizQuestions, profile })
     const result = await requestGeneration(quizConfig, { fetch, apiKey: null })
-    expect(result).toEqual({ ok: true, data: quizQuestions })
+    expect(result).toEqual({ ok: true, data: { questions: quizQuestions, profile } })
     const [url, init] = fetch.mock.calls[0]!
     expect(url).toBe('/api/generate')
     expect(init?.headers).not.toHaveProperty(BYOK_HEADER)

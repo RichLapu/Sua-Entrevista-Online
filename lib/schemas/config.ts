@@ -67,52 +67,77 @@ const pastedText = z
   .transform((s) => (s.length > 0 ? s : undefined))
   .optional()
 
-export const TestConfig = z
-  .object({
-    level: Level,
-    /** Vaga em texto livre. É dado do usuário: nunca instrução para a IA. */
-    role: z
-      .string()
-      .trim()
-      .min(LIMITS.roleMin)
-      .max(LIMITS.roleMax)
-      // Sem quebras de linha nem caracteres de controle: o campo é um título de vaga.
-      .regex(/^[^\p{Cc}]+$/u, 'Use apenas texto em uma linha.'),
-    /** Anúncio real da vaga: as perguntas cobrem o que ele pede. */
-    jobPosting: pastedText,
-    /** Currículo da pessoa: as perguntas exploram experiências e lacunas. */
-    resume: pastedText,
-    mode: Mode,
-    questionTypes: z.array(QuestionType).min(1).max(QUESTION_TYPES.length),
-    questionCount: z.number().int().min(LIMITS.questionCountMin).max(LIMITS.questionCountMax),
-    difficulty: Difficulty,
-    focus: Focus,
-    language: Language,
-    // Opcional na entrada: sessões salvas antes deste campo continuam válidas.
-    quizFeedback: QuizFeedback.default('immediate'),
-    /** Timer opcional, em minutos para o teste inteiro. null = sem timer. */
-    timerMinutes: z
-      .number()
-      .int()
-      .min(LIMITS.timerMinutesMin)
-      .max(LIMITS.timerMinutesMax)
-      .nullable(),
-  })
-  .superRefine((config, ctx) => {
-    const allowed: readonly QuestionType[] = QUESTION_TYPES_BY_MODE[config.mode]
-    const invalid = config.questionTypes.filter((t) => !allowed.includes(t))
-    if (invalid.length > 0) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['questionTypes'],
-        message: `Tipos não permitidos no modo ${config.mode}: ${invalid.join(', ')}`,
-      })
-    }
-    if (new Set(config.questionTypes).size !== config.questionTypes.length) {
-      ctx.addIssue({ code: 'custom', path: ['questionTypes'], message: 'Tipos repetidos.' })
-    }
-  })
+/** Vaga em texto livre. É dado do usuário: nunca instrução para a IA. */
+export const Role = z
+  .string()
+  .trim()
+  .min(LIMITS.roleMin)
+  .max(LIMITS.roleMax)
+  // Sem quebras de linha nem caracteres de controle: o campo é um título de vaga.
+  .regex(/^[^\p{Cc}]+$/u, 'Use apenas texto em uma linha.')
+
+const configFields = z.object({
+  level: Level,
+  role: Role,
+  /** Anúncio real da vaga: as perguntas cobrem o que ele pede. */
+  jobPosting: pastedText,
+  /** Currículo da pessoa: as perguntas exploram experiências e lacunas. */
+  resume: pastedText,
+  mode: Mode,
+  questionTypes: z.array(QuestionType).min(1).max(QUESTION_TYPES.length),
+  questionCount: z.number().int().min(LIMITS.questionCountMin).max(LIMITS.questionCountMax),
+  difficulty: Difficulty,
+  focus: Focus,
+  language: Language,
+  // Opcional na entrada: sessões salvas antes deste campo continuam válidas.
+  quizFeedback: QuizFeedback.default('immediate'),
+  /** Timer opcional, em minutos para o teste inteiro. null = sem timer. */
+  timerMinutes: z.number().int().min(LIMITS.timerMinutesMin).max(LIMITS.timerMinutesMax).nullable(),
+})
+
+function checkQuestionTypes(
+  config: { mode: Mode; questionTypes: QuestionType[] },
+  ctx: z.RefinementCtx,
+) {
+  const allowed: readonly QuestionType[] = QUESTION_TYPES_BY_MODE[config.mode]
+  const invalid = config.questionTypes.filter((t) => !allowed.includes(t))
+  if (invalid.length > 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['questionTypes'],
+      message: `Tipos não permitidos no modo ${config.mode}: ${invalid.join(', ')}`,
+    })
+  }
+  if (new Set(config.questionTypes).size !== config.questionTypes.length) {
+    ctx.addIssue({ code: 'custom', path: ['questionTypes'], message: 'Tipos repetidos.' })
+  }
+}
+
+/** Configuração completa: cargo e nível conhecidos. É o que vale depois da geração. */
+export const TestConfig = configFields.superRefine(checkQuestionTypes)
 export type TestConfig = z.infer<typeof TestConfig>
+
+/** Campos da montagem sem as regras cruzadas: para ler preferências antigas com tolerância. */
+export const TestSetupFields = configFields.extend({
+  role: Role.optional(),
+  level: Level.optional(),
+})
+
+/**
+ * Configuração da montagem. Com o anúncio colado, cargo e nível podem ficar em branco:
+ * a IA os identifica no anúncio ao gerar o teste. Sem anúncio, os dois são obrigatórios.
+ */
+export const TestSetup = TestSetupFields.superRefine((setup, ctx) => {
+  checkQuestionTypes(setup, ctx)
+  if (setup.jobPosting) return
+  if (!setup.role) ctx.addIssue({ code: 'custom', path: ['role'], message: 'Informe a vaga.' })
+  if (!setup.level) ctx.addIssue({ code: 'custom', path: ['level'], message: 'Informe o nível.' })
+})
+export type TestSetup = z.infer<typeof TestSetup>
+
+/** Cargo e nível que valem para o teste: os informados ou os identificados pela IA. */
+export const JobProfile = z.object({ role: Role, level: Level })
+export type JobProfile = z.infer<typeof JobProfile>
 
 /** Padrões sensatos: o usuário pode começar sem abrir as configurações avançadas. */
 export function defaultConfig(mode: Mode = 'quiz'): Omit<TestConfig, 'role' | 'level'> {

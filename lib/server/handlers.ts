@@ -87,7 +87,7 @@ export function createGenerateHandler(deps: HandlerDeps = defaultDeps(50_000)) {
       if (result.status === 'needs_clarification') {
         return errorResponse('needs_clarification', { detail: result.reason })
       }
-      return json({ questions: result.questions })
+      return json({ questions: result.questions, profile: result.profile })
     } catch (error) {
       return handleError(error, 'generate')
     }

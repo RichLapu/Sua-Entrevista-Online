@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { ScoreRing } from '@/components/ui/score-ring'
 import { locale, t } from '@/lib/i18n'
+import { levelLabel, roleLabel } from '@/lib/i18n/profile'
 import { getSessionRepository } from '@/lib/session/repository'
 import type { SessionSummary } from '@/lib/storage/session-store'
 
@@ -56,11 +57,10 @@ function HistoryRow({ summary: s, onRemove }: { summary: SessionSummary; onRemov
       </div>
       <div className="min-w-0 flex-1">
         <Link href={href} className="font-semibold underline-offset-4 hover:underline">
-          {s.role}
+          {roleLabel(s.role)}
         </Link>
         <p className="mt-0.5 text-sm text-ink-2">
-          {t.levels[s.level].label} · {t.modes[s.mode].label} ·{' '}
-          {t.history.questions(s.questionCount)} ·{' '}
+          {levelLabel(s.level)} · {t.modes[s.mode].label} · {t.history.questions(s.questionCount)} ·{' '}
           <time dateTime={s.updatedAt}>{dateFormat.format(new Date(s.updatedAt))}</time>
           {status && (
             <>
@@ -91,7 +91,7 @@ function HistoryRow({ summary: s, onRemove }: { summary: SessionSummary; onRemov
             <Button
               variant="quiet"
               onClick={() => setConfirming(true)}
-              aria-label={`${t.history.remove}: ${s.role}`}
+              aria-label={`${t.history.remove}: ${roleLabel(s.role)}`}
             >
               {t.history.remove}
             </Button>

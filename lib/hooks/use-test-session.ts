@@ -62,7 +62,11 @@ export function useTestSession(id: string) {
         if (signal.aborted) return
         dispatch(
           result.ok
-            ? { type: 'GENERATION_SUCCEEDED', questions: result.data }
+            ? {
+                type: 'GENERATION_SUCCEEDED',
+                questions: result.data.questions,
+                profile: result.data.profile,
+              }
             : { type: 'GENERATION_FAILED', error: result.error },
         )
       })

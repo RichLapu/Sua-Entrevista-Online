@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { type Page, expect, test } from '@playwright/test'
-import { codeQuestions, evaluation, interviewQuestions, quizQuestions } from '../lib/test/fixtures'
+import {
+  codeQuestions,
+  evaluation,
+  generatedProfile,
+  interviewQuestions,
+  quizQuestions,
+} from '../lib/test/fixtures'
 
 /**
  * Acessibilidade automática (axe, WCAG 2.1 A/AA) nas telas principais, nos dois temas,
@@ -31,7 +37,10 @@ async function mockApi(page: Page) {
   await page.route('**/api/generate', async (route) => {
     const body = route.request().postDataJSON() as { config: { mode: string } }
     await route.fulfill({
-      json: { questions: body.config.mode === 'quiz' ? quizQuestions : interviewQuestions },
+      json: {
+        questions: body.config.mode === 'quiz' ? quizQuestions : interviewQuestions,
+        profile: generatedProfile,
+      },
     })
   })
   await page.route('**/api/evaluate', (route) =>
@@ -43,7 +52,8 @@ async function mockApi(page: Page) {
 
 async function start(page: Page, mode: 'Quiz' | 'Entrevista simulada') {
   await page.goto('/setup')
-  await page.getByLabel('Qual vaga você quer treinar?').fill('Enfermeiro')
+  await page.getByText('Digitar o cargo', { exact: true }).click()
+  await page.getByLabel('Cargo', { exact: true }).fill('Enfermeiro')
   await page.getByRole('radio', { name: /Júnior/ }).check()
   await page.getByRole('radio', { name: new RegExp(mode) }).check()
   await page.getByRole('button', { name: 'Montar meu teste' }).click()
@@ -97,7 +107,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('questão de código no editor', async ({ page }) => {
       const csp = watchCsp(page)
       await page.route('**/api/generate', (route) =>
-        route.fulfill({ json: { questions: codeQuestions } }),
+        route.fulfill({ json: { questions: codeQuestions, profile: generatedProfile } }),
       )
       await start(page, 'Entrevista simulada')
 

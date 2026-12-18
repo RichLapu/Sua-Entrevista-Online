@@ -20,7 +20,8 @@ import {
   QUESTION_TYPES_BY_MODE,
   QUIZ_FEEDBACK,
   type QuestionType,
-  TestConfig,
+  type TestConfig,
+  TestSetup,
   defaultConfig,
 } from '@/lib/schemas'
 import { startSession } from '@/lib/session/start'
@@ -29,19 +30,39 @@ import { readLastConfig } from '@/lib/storage/prefs'
 const COUNTS = [3, 5, 8, 10, 15]
 const TIMERS = [null, 10, 20, 30, 45] as const
 
-type Draft = Omit<TestConfig, 'level'> & { level: Level | null }
+type Draft = Omit<TestConfig, 'role' | 'level'> & { role: string; level: Level | null }
+
+/** De onde vem a vaga: do anúncio colado (a IA lê cargo e nível) ou só do cargo digitado. */
+type Source = 'posting' | 'role'
+const SOURCES: Source[] = ['posting', 'role']
+/** No passo do nível, com anúncio: deixar a IA identificar. */
+const AUTO_LEVEL = 'auto'
 
 function initialDraft(): Draft {
   const last = readLastConfig()
-  return last ?? { ...defaultConfig('quiz'), role: '', level: null }
+  if (!last) return { ...defaultConfig('quiz'), role: '', level: null }
+  return { ...last, role: last.role ?? '', level: last.level ?? null }
+}
+
+/**
+ * O que vai para a sessão. Com o anúncio, o cargo digitado é ignorado (vem do anúncio) e o
+ * nível é opcional. Com o cargo, o anúncio não vai: a outra aba não está à vista.
+ */
+function toSetup(draft: Draft, source: Source): unknown {
+  const { role, level, jobPosting, ...rest } = draft
+  return source === 'posting'
+    ? { ...rest, jobPosting, level: level ?? undefined }
+    : { ...rest, role, level: level ?? undefined }
 }
 
 /** Renderizado só no navegador (lê a última configuração do localStorage). */
 export function SetupForm() {
   const router = useRouter()
   const [draft, setDraft] = useState<Draft>(initialDraft)
+  const [source, setSource] = useState<Source>('posting')
   const [errors, setErrors] = useState<{
     role?: string
+    posting?: string
     level?: string
     types?: string
     context?: string
@@ -67,12 +88,16 @@ export function SetupForm() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    const parsed = TestConfig.safeParse(draft)
+    const parsed = TestSetup.safeParse(toSetup(draft, source))
     if (!parsed.success) {
       const paths = new Set(parsed.error.issues.map((i) => i.path[0]))
+      // Na aba do anúncio, faltar o cargo quer dizer que o anúncio está vazio.
+      const noPosting = source === 'posting' && (paths.has('role') || paths.has('jobPosting'))
       setErrors({
-        role: paths.has('role') ? t.setup.errors.role : undefined,
-        level: paths.has('level') ? t.setup.errors.level : undefined,
+        role: source === 'role' && paths.has('role') ? t.setup.errors.role : undefined,
+        posting: noPosting ? t.setup.errors.posting : undefined,
+        // Com o anúncio, o nível é opcional: só cobramos na aba do cargo.
+        level: source === 'role' && paths.has('level') ? t.setup.errors.level : undefined,
         types: paths.has('questionTypes') ? t.setup.errors.types : undefined,
         context:
           paths.has('jobPosting') || paths.has('resume') ? t.setup.errors.context : undefined,
@@ -93,47 +118,86 @@ export function SetupForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-12">
       <Step n={1}>
-        <Field label={t.setup.roleLabel} hint={t.setup.roleHint} error={errors.role}>
-          {(props) => (
-            <Input
-              {...props}
-              name="role"
-              value={draft.role}
-              maxLength={LIMITS.roleMax}
-              autoComplete="off"
-              placeholder={t.setup.rolePlaceholder}
-              onChange={(e) => update({ role: e.target.value })}
-            />
-          )}
-        </Field>
-        <div className="mt-3" role="group" aria-label={t.setup.suggestions}>
-          <div className="flex flex-wrap gap-2">
-            {t.roleSuggestions.map((role) => (
-              <Chip key={role} selected={draft.role === role} onClick={() => update({ role })}>
-                {role}
-              </Chip>
-            ))}
-          </div>
-        </div>
-        <Personalize
-          jobPosting={draft.jobPosting ?? ''}
-          resume={draft.resume ?? ''}
-          error={errors.context}
-          onChange={update}
+        <Segmented
+          name="source"
+          legend={t.setup.sourceLabel}
+          value={source}
+          onChange={(s) => {
+            setSource(s)
+            setErrors({})
+          }}
+          options={SOURCES.map((s) => ({ value: s, label: t.setup.sources[s] }))}
         />
+
+        <div className="mt-6">
+          {source === 'posting' ? (
+            <PastedField
+              label={t.setup.postingLabel}
+              hint={t.setup.postingHint}
+              placeholder={t.setup.postingPlaceholder}
+              name="jobPosting"
+              value={draft.jobPosting ?? ''}
+              error={errors.posting}
+              tall
+              onChange={(jobPosting) => update({ jobPosting })}
+            />
+          ) : (
+            <>
+              <Field label={t.setup.roleLabel} hint={t.setup.roleHint} error={errors.role}>
+                {(props) => (
+                  <Input
+                    {...props}
+                    name="role"
+                    value={draft.role}
+                    maxLength={LIMITS.roleMax}
+                    autoComplete="off"
+                    placeholder={t.setup.rolePlaceholder}
+                    onChange={(e) => update({ role: e.target.value })}
+                  />
+                )}
+              </Field>
+              <div className="mt-3" role="group" aria-label={t.setup.suggestions}>
+                <div className="flex flex-wrap gap-2">
+                  {t.roleSuggestions.map((role) => (
+                    <Chip
+                      key={role}
+                      selected={draft.role === role}
+                      onClick={() => update({ role })}
+                    >
+                      {role}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <Resume resume={draft.resume ?? ''} error={errors.context} onChange={update} />
       </Step>
 
       <Step n={2}>
-        <ChoiceList
+        <ChoiceList<Level | typeof AUTO_LEVEL>
           name="level"
           legend={t.setup.levelLabel}
-          value={draft.level}
-          onChange={(level) => update({ level })}
-          options={LEVELS.map((l) => ({
-            value: l,
-            label: t.levels[l].label,
-            hint: t.levels[l].hint,
-          }))}
+          value={draft.level ?? (source === 'posting' ? AUTO_LEVEL : null)}
+          onChange={(level) => update({ level: level === AUTO_LEVEL ? null : level })}
+          options={[
+            ...(source === 'posting'
+              ? [
+                  {
+                    value: AUTO_LEVEL,
+                    label: t.setup.levelAuto,
+                    hint: t.setup.levelAutoHint,
+                  } as const,
+                ]
+              : []),
+            ...LEVELS.map((l) => ({
+              value: l,
+              label: t.levels[l].label,
+              hint: t.levels[l].hint,
+            })),
+          ]}
         />
         {errors.level && !draft.level && <p className="mt-2 text-sm text-danger">{errors.level}</p>}
       </Step>
@@ -250,23 +314,21 @@ export function SetupForm() {
   )
 }
 
-/** Anúncio e currículo colados: opcionais, recolhidos para não pesar no caminho rápido. */
-function Personalize({
-  jobPosting,
+/** Currículo colado: opcional, recolhido para não pesar no caminho rápido. */
+function Resume({
   resume,
   error,
   onChange,
 }: {
-  jobPosting: string
   resume: string
   error?: string
   onChange: (patch: Partial<Draft>) => void
 }) {
-  const filled = [jobPosting, resume].filter((s) => s.trim()).length
+  const filled = resume.trim().length > 0
   return (
     <details
       className="group mt-6 rounded-lg border border-rule bg-surface/60 open:border-rule-strong"
-      open={filled > 0 || Boolean(error)}
+      open={filled || Boolean(error)}
     >
       <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
         <span>
@@ -274,28 +336,20 @@ function Personalize({
             <span aria-hidden className="text-accent">
               ✦
             </span>
-            {t.setup.personalize}
-            {filled > 0 && (
+            {t.setup.resumeToggle}
+            {filled && (
               <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">
-                {t.setup.personalizeFilled(filled)}
+                {t.setup.resumeFilled}
               </span>
             )}
           </span>
-          <span className="block text-sm text-ink-2">{t.setup.personalizeHint}</span>
+          <span className="block text-sm text-ink-2">{t.setup.resumeToggleHint}</span>
         </span>
         <span aria-hidden className="text-ink-3 transition-transform group-open:rotate-45">
           +
         </span>
       </summary>
       <div className="grid gap-6 border-t border-rule px-4 py-5">
-        <PastedField
-          label={t.setup.postingLabel}
-          hint={t.setup.postingHint}
-          placeholder={t.setup.postingPlaceholder}
-          name="jobPosting"
-          value={jobPosting}
-          onChange={(v) => onChange({ jobPosting: v })}
-        />
         <PastedField
           label={t.setup.resumeLabel}
           hint={t.setup.resumeHint}
@@ -316,6 +370,8 @@ function PastedField({
   placeholder,
   name,
   value,
+  error,
+  tall,
   onChange,
 }: {
   label: string
@@ -323,11 +379,14 @@ function PastedField({
   placeholder: string
   name: string
   value: string
+  error?: string
+  /** Campo principal (o anúncio): mais alto. */
+  tall?: boolean
   onChange: (value: string) => void
 }) {
   const left = LIMITS.contextMax - value.length
   return (
-    <Field label={label} hint={hint}>
+    <Field label={label} hint={hint} error={error}>
       {(props) => (
         <div>
           <Textarea
@@ -336,7 +395,7 @@ function PastedField({
             value={value}
             maxLength={LIMITS.contextMax}
             placeholder={placeholder}
-            className="min-h-32 text-sm"
+            className={tall ? 'min-h-64 text-sm' : 'min-h-32 text-sm'}
             onChange={(e) => onChange(e.target.value)}
           />
           {value.length > 0 && (

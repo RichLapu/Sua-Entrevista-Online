@@ -25,16 +25,22 @@ o deploy é só o projeto Next.js mais uma variável de ambiente com a chave do 
 3. **Node.js:** 22.x (Settings → General → Node.js Version), igual ao `.nvmrc` e ao CI.
 4. **Environment Variables:**
 
-   | Nome                | Valor                   | Ambientes           |
-   | ------------------- | ----------------------- | ------------------- |
-   | `GEMINI_API_KEY`    | sua chave               | Production          |
-   | `GEMINI_MODEL_FAST` | `gemini-3.5-flash-lite` | Production, Preview |
-   | `GEMINI_MODEL_EVAL` | `gemini-3.5-flash-lite` | Production, Preview |
+   | Nome                    | Valor                   | Ambientes           |
+   | ----------------------- | ----------------------- | ------------------- |
+   | `GEMINI_API_KEY`        | sua chave               | Production          |
+   | `GEMINI_MODEL_FAST`     | `gemini-3.5-flash-lite` | Production, Preview |
+   | `GEMINI_MODEL_EVAL`     | `gemini-3.5-flash-lite` | Production, Preview |
+   | `GEMINI_FALLBACK_MODEL` | opcional, outro modelo  | Production, Preview |
 
    A chave só em **Production** de propósito: sem ela, previews de PR respondem
    "servidor sem chave" (503) e não gastam a cota. Para testar um preview com IA, use a
    chave própria em Configurações (BYOK).
    Os nomes dos modelos são opcionais: sem eles, valem os padrões de `lib/server/env.ts`.
+   Erros de servidor do Gemini (500, 502, 503) são repetidos uma vez, após 1 a 2 s. Se a
+   repetição também falhar com 5xx e `GEMINI_FALLBACK_MODEL` estiver definido, o app faz uma
+   última tentativa nesse modelo. O 504 não é repetido, porque já gastou o tempo do handler
+   (50 s na geração, 40 s na avaliação). O log registra só a tentativa, o código e o status
+   HTTP (ex.: `[gemini] repeticao: server 500`), nunca o conteúdo.
    Rode `npm run ai:models` com a sua chave para ver quais modelos ela enxerga. Atenção: a lista
    inclui modelos que a API já recusa para contas novas (a família 2.5 responde 404 "no longer
    available to new users"). Só confie num modelo depois de `npm run eval:prompts` passar com ele.
@@ -98,6 +104,8 @@ O relatório sai em `evals/output/`. Rode de novo ao trocar de modelo ou de prom
 
 - **Rollback:** Vercel → Deployments → deploy anterior → "Instant Rollback".
 - **Trocar de modelo:** altere `GEMINI_MODEL_FAST`/`GEMINI_MODEL_EVAL` e faça redeploy.
+  Se o modelo principal anda instável (muitos `[gemini] ... server 500` nos logs), defina
+  `GEMINI_FALLBACK_MODEL` com um modelo de outra família.
   Rode `npm run eval:prompts` antes.
 - **Chave vazou:** revogue no AI Studio, crie outra, atualize a variável e faça redeploy.
   Como a chave nunca vai ao navegador nem ao repositório, o vazamento teria que vir do painel

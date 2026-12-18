@@ -48,7 +48,7 @@ describe('POST /api/generate', () => {
     const body = await res.json()
     expect(body.questions).toHaveLength(3)
     expect(body.profile).toEqual({ role: config.role, level: config.level })
-    expect(createProvider).toHaveBeenCalledWith(SERVER_KEY, { fast: 'f', eval: 'e' })
+    expect(createProvider).toHaveBeenCalledWith(SERVER_KEY, { fast: 'f', eval: 'e' }, undefined)
   })
 
   it('aceita só o anúncio e devolve o cargo e o nível lidos nele', async () => {
@@ -80,7 +80,7 @@ describe('POST /api/generate', () => {
     const byok = 'user-key-bbbbbbbbbbbbbbbbbbbbbbb'
     const { deps: d, createProvider } = deps([okGeneration])
     await createGenerateHandler(d)(post({ config }, { [BYOK_HEADER]: byok }))
-    expect(createProvider).toHaveBeenCalledWith(byok, expect.anything())
+    expect(createProvider).toHaveBeenCalledWith(byok, expect.anything(), undefined)
   })
 
   it('rejeita chave BYOK com formato inválido', async () => {

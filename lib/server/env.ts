@@ -14,5 +14,7 @@ export function serverEnv() {
       fast: process.env.GEMINI_MODEL_FAST?.trim() || DEFAULT_MODELS.fast,
       eval: process.env.GEMINI_MODEL_EVAL?.trim() || DEFAULT_MODELS.eval,
     } satisfies Record<ModelTier, string>,
+    /** Opcional: última tentativa quando o modelo principal falha com 5xx duas vezes. */
+    fallbackModel: process.env.GEMINI_FALLBACK_MODEL?.trim() || undefined,
   }
 }

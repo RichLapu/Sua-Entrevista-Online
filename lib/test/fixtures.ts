@@ -66,6 +66,18 @@ export const interviewQuestions: Question[] = [
   },
 ]
 
+export const codeQuestions: Question[] = [
+  {
+    id: 'c1',
+    type: 'code',
+    competency: 'Eventos no DOM',
+    prompt: 'O clique não funciona. Encontre o erro e corrija o trecho.',
+    code: "const btn = document.querySelector('my-button') // falta algo?\nbtn.addEventListener('click', () => {\n  console.log('Clicado', 42)\n})",
+    codeLanguage: 'js',
+    expectedPoints: ['Seletor de id usa #', 'Checar se o elemento existe'],
+  },
+]
+
 export function evaluation(overrides: Partial<Evaluation> = {}): Evaluation {
   return {
     score: 7.5,

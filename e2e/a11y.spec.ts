@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { type Page, expect, test } from '@playwright/test'
-import { evaluation, interviewQuestions, quizQuestions } from '../lib/test/fixtures'
+import { codeQuestions, evaluation, interviewQuestions, quizQuestions } from '../lib/test/fixtures'
 
 /**
  * Acessibilidade automática (axe, WCAG 2.1 A/AA) nas telas principais, nos dois temas,
@@ -86,6 +86,32 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Enviar para avaliação' }).click()
       await expect(page.getByText('E se os dois forem graves?')).toBeVisible()
       await expectAccessible(page, 'entrevista avaliada')
+      expect(csp).toEqual([])
+    })
+
+    test('questão de código no editor', async ({ page }) => {
+      const csp = watchCsp(page)
+      await page.route('**/api/generate', (route) =>
+        route.fulfill({ json: { questions: codeQuestions } }),
+      )
+      await start(page, 'Entrevista simulada')
+
+      const code = page.getByRole('region', { name: 'Trecho de código em JavaScript' })
+      await expect(code).toContainText("document.querySelector('my-button')")
+      await expect(page.getByRole('button', { name: 'Copiar código' })).toBeVisible()
+
+      const editor = page.getByLabel('Sua resposta')
+      await editor.fill('if (btn) {')
+      await editor.press('End')
+      await editor.press('Enter')
+      await editor.press('Tab')
+      await expect(editor).toHaveValue('if (btn) {\n  ')
+      await expect(editor).toBeFocused()
+      await editor.press('Escape')
+      await editor.press('Tab')
+      await expect(page.getByRole('button', { name: 'Enviar para avaliação' })).toBeFocused()
+
+      await expectAccessible(page, 'questão de código')
       expect(csp).toEqual([])
     })
   })

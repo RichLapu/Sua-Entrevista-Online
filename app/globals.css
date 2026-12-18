@@ -82,6 +82,25 @@
 }
 
 /*
+ * Editor de código: escuro nos dois temas, como numa IDE. Fica fora dos temas de propósito
+ * (o código não muda de cor ao trocar o tema). Contraste validado em contrast.test.ts.
+ */
+html:root {
+  --editor-bg: #1c1a17;
+  --editor-bar: #25221e;
+  --editor-rule: #3a352f;
+  --editor-text: #ebe3d5;
+  --editor-gutter: #8d8478;
+  --editor-label: #b9b0a2;
+  --editor-comment: #9d9384;
+  --editor-keyword: #f2a378;
+  --editor-string: #b5d48f;
+  --editor-number: #e8bf6a;
+  --editor-type: #8fc8e6;
+  --editor-caret: #f2a378;
+}
+
+/*
  * Impressão / PDF: sempre o tema claro, em papel branco, seja qual for o tema da tela.
  * Especificidade (html:root:root) acima dos blocos escuros.
  */
@@ -106,6 +125,19 @@
     --warning-soft: #f5ebd3;
     --danger: #a12a2a;
     --danger-soft: #f6deda;
+    /* No papel, o editor fica claro: economiza tinta e continua legível. */
+    --editor-bg: #f6f3ee;
+    --editor-bar: #ece6da;
+    --editor-rule: #d6cfc2;
+    --editor-text: #1e1a15;
+    --editor-gutter: #6e6458;
+    --editor-label: #4a433a;
+    --editor-comment: #6e6458;
+    --editor-keyword: #9a3b14;
+    --editor-string: #2f6b3f;
+    --editor-number: #7f5400;
+    --editor-type: #1f5f86;
+    --editor-caret: #9a3b14;
   }
 }
 
@@ -128,6 +160,18 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-editor-bg: var(--editor-bg);
+  --color-editor-bar: var(--editor-bar);
+  --color-editor-rule: var(--editor-rule);
+  --color-editor-text: var(--editor-text);
+  --color-editor-gutter: var(--editor-gutter);
+  --color-editor-label: var(--editor-label);
+  --color-editor-comment: var(--editor-comment);
+  --color-editor-keyword: var(--editor-keyword);
+  --color-editor-string: var(--editor-string);
+  --color-editor-number: var(--editor-number);
+  --color-editor-type: var(--editor-type);
+  --color-editor-caret: var(--editor-caret);
 
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;

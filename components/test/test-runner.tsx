@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Notice } from '@/components/ui/notice'
 import { ProgressTicks, type TickState } from '@/components/ui/progress-ticks'
+import { CodeBlock } from '@/components/ui/code-block'
 import { type SessionAction, useTestSession } from '@/lib/hooks/use-test-session'
 import { t } from '@/lib/i18n'
 import { type Session, isAnswered, isObjective } from '@/lib/schemas'
@@ -277,12 +278,7 @@ function QuestionScreen({
             {question.prompt}
           </h1>
           {question.type === 'code' && (
-            <pre
-              aria-label={t.test.codeLabel}
-              className="overflow-x-auto rounded-md border border-rule bg-sunken p-4 font-mono text-sm leading-relaxed"
-            >
-              <code>{question.code}</code>
-            </pre>
+            <CodeBlock code={question.code} language={question.codeLanguage} />
           )}
         </div>
 

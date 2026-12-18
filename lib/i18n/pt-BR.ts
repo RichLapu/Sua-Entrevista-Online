@@ -224,6 +224,13 @@ export const ptBR = {
     title: 'Teste',
     modeLabel: (mode: string) => `Modo ${mode}`,
     codeLabel: 'Trecho de código',
+    codeIn: (language: string) => `Trecho de código em ${language}`,
+    copyCode: 'Copiar código',
+    codeCopied: 'Código copiado.',
+    copied: 'Copiado',
+    copyFailed: 'Não deu para copiar. Selecione e copie à mão.',
+    codeAnswerHint:
+      'Editor de código: Tab indenta. Para sair do campo com o teclado, aperte Esc e depois Tab.',
     redirecting: 'Abrindo o resultado…',
     evaluatingBlocked: 'Aguarde a avaliação terminar para mudar de questão.',
     trueLabel: 'Verdadeiro',

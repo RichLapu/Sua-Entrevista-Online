@@ -17,23 +17,23 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: '#f5f1e8',
-          color: '#1e1a15',
+          background: '#0d0b0a',
+          color: '#f5efe8',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
         <title>{t.crash.eyebrow}</title>
         <main style={{ maxWidth: '36rem', margin: '0 auto', padding: '6rem 1.25rem' }} role="alert">
           <h1 style={{ fontSize: '1.5rem' }}>{t.crash.title}</h1>
-          <p style={{ color: '#574f45', lineHeight: 1.6 }}>{t.crash.body}</p>
+          <p style={{ color: '#b9ada2', lineHeight: 1.6 }}>{t.crash.body}</p>
           <button
             type="button"
             onClick={() => retry()}
             style={{
               marginTop: '1.5rem',
               padding: '0.6rem 1rem',
-              background: '#a3441c',
-              color: '#fffbf6',
+              background: '#ff6a2b',
+              color: '#160904',
               border: 0,
               borderRadius: 5,
               cursor: 'pointer',

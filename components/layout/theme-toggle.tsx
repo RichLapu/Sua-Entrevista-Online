@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { t } from '@/lib/i18n'
 import { THEME_CHANGE_EVENT, THEME_KEY, type Theme, applyTheme, readTheme } from '@/lib/theme'
 
-const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' }
+const NEXT: Record<Theme, Theme> = { dark: 'light', light: 'dark' }
 
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => e.key === THEME_KEY && onChange()
@@ -16,9 +16,9 @@ function subscribe(onChange: () => void) {
   }
 }
 
-/** Alterna entre automático, claro e escuro. O servidor sempre renderiza "automático". */
+/** Alterna entre escuro (padrão) e claro. O servidor sempre renderiza o escuro. */
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => 'system' as const)
+  const theme = useSyncExternalStore(subscribe, readTheme, () => 'dark' as const)
   const name = t.theme[theme]
 
   return (
@@ -55,18 +55,9 @@ function ThemeIcon({ theme }: { theme: Theme }) {
       </svg>
     )
   }
-  if (theme === 'dark') {
-    return (
-      <svg {...common}>
-        <path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" />
-      </svg>
-    )
-  }
   return (
     <svg {...common}>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M8 2.5v11" />
-      <path d="M8 2.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor" stroke="none" />
+      <path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" />
     </svg>
   )
 }

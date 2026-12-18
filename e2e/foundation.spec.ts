@@ -11,18 +11,18 @@ test('a página inicial explica o produto em uma frase', async ({ page }) => {
 test('o tema escolhido sobrevive ao recarregar, sem flash', async ({ page }) => {
   await page.goto('/')
   const html = page.locator('html')
-  await expect(html).not.toHaveAttribute('data-theme')
+  await expect(html).not.toHaveAttribute('data-theme') // escuro é o padrão
 
   const toggle = page.getByRole('button', { name: /Tema:/ })
-  await toggle.click() // automático → claro
-  await toggle.click() // claro → escuro
-  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(toggle).toHaveAccessibleName('Tema: Escuro. Clique para trocar.')
+  await toggle.click() // escuro → claro
+  await expect(html).toHaveAttribute('data-theme', 'light')
 
   await page.reload()
-  await expect(html).toHaveAttribute('data-theme', 'dark')
-  await expect(toggle).toHaveAccessibleName('Tema: Escuro. Clique para trocar.')
+  await expect(html).toHaveAttribute('data-theme', 'light')
+  await expect(toggle).toHaveAccessibleName('Tema: Claro. Clique para trocar.')
 
-  await toggle.click() // escuro → automático
+  await toggle.click() // claro → escuro
   await expect(html).not.toHaveAttribute('data-theme')
 })
 
@@ -38,7 +38,7 @@ test('o link "pular para o conteúdo" aparece no teclado', async ({ page, isMobi
 test('o guia visual carrega e rota desconhecida mostra 404 próprio', async ({ page }) => {
   await page.goto('/design')
   await expect(
-    page.getByRole('heading', { name: 'O caderno de um mentor exigente.' }),
+    page.getByRole('heading', { name: 'Brasa: escuro, com um destaque que brilha.' }),
   ).toBeVisible()
 
   const response = await page.goto('/nao-existe')

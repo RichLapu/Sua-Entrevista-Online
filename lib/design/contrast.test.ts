@@ -22,9 +22,8 @@ function blockAfter(selector: string): string {
   return css.slice(open + 1, css.indexOf('}', open))
 }
 
-const light = tokensIn(blockAfter(':root {'))
-const darkSystem = tokensIn(blockAfter(":root:not([data-theme='light'])"))
-const darkForced = tokensIn(blockAfter(":root[data-theme='dark']"))
+const dark = tokensIn(blockAfter(':root {'))
+const light = tokensIn(blockAfter(":root[data-theme='light']"))
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -52,7 +51,7 @@ const PAIRS: [fg: string, bg: string][] = [
 
 describe.each([
   ['claro', light],
-  ['escuro', darkForced],
+  ['escuro', dark],
 ])('tema %s', (_name, t) => {
   it('tem todos os tokens', () => {
     for (const k of [...BACKGROUNDS, ...TEXT, ...PAIRS.flat(), 'rule-strong']) {
@@ -77,8 +76,8 @@ describe.each([
   })
 })
 
-it('os dois blocos do tema escuro são idênticos', () => {
-  expect(darkSystem).toEqual(darkForced)
+it('os dois temas definem os mesmos tokens', () => {
+  expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort())
 })
 
 describe('impressão', () => {

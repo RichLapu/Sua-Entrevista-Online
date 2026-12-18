@@ -4,16 +4,16 @@ import { ThemeToggle } from './theme-toggle'
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-rule">
+    <header className="sticky top-0 z-40 border-b border-rule bg-paper print:static">
       <div className="mx-auto flex min-h-16 max-w-page flex-wrap items-center justify-between gap-y-1 py-2.5 sm:py-0 gap-3 px-4 sm:gap-4 sm:px-8">
-        <Link href="/" className="group flex items-baseline gap-2.5" aria-label={t.app.name}>
-          {/* Marca: um traço de marca-texto, como anotação na margem de um caderno. */}
+        <Link href="/" className="group flex items-center gap-2.5" aria-label={t.app.name}>
+          {/* Marca: uma brasa acesa. */}
           <span
             aria-hidden
-            className="h-3.5 w-1.5 translate-y-0.5 rounded-[1px] bg-accent transition-transform group-hover:-rotate-6"
+            className="size-3 rounded-full bg-accent shadow-[0_0_16px_var(--glow-strong)] transition-transform group-hover:scale-125"
           />
-          <span className="font-display text-base font-semibold tracking-tight whitespace-nowrap sm:text-lg">
-            Sua Entrevista <span className="font-normal italic text-ink-2">Online</span>
+          <span className="font-display text-base font-bold tracking-tight whitespace-nowrap sm:text-lg">
+            Sua Entrevista <span className="font-medium text-ink-2">Online</span>
           </span>
         </Link>
         <nav

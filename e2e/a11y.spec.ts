@@ -52,6 +52,11 @@ async function start(page: Page, mode: 'Quiz' | 'Entrevista simulada') {
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`tema ${scheme === 'light' ? 'claro' : 'escuro'}`, () => {
     test.use({ colorScheme: scheme })
+    // O site é escuro por padrão; o claro vale só quando a pessoa escolhe.
+    test.beforeEach(async ({ page }) => {
+      if (scheme === 'light')
+        await page.addInitScript(() => localStorage.setItem('seo:theme', 'light'))
+    })
 
     test('páginas estáticas', async ({ page }) => {
       const csp = watchCsp(page)

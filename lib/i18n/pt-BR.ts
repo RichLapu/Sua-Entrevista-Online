@@ -155,6 +155,15 @@ export const ptBR = {
     of: (a: number, b: number) => `${a} de ${b}`,
     score: (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }),
   },
+  sample: {
+    title: 'Exemplo de resultado',
+    badge: 'Exemplo',
+    heading: 'Como fica o seu resultado',
+    lede: 'Uma entrevista de Auxiliar de Contabilidade Júnior, respondida e corrigida. Abra cada questão para ver a nota por critério, o que melhorar e a resposta nota 10.',
+    note: 'As respostas e o feedback desta página foram escritos à mão para ilustrar. No seu teste, as perguntas saem da vaga que você escolher e a correção é feita pela IA.',
+    cta: 'Montar o meu teste',
+    ctaHint: 'Leva um minuto. Cole o anúncio da vaga ou escreva só o cargo.',
+  },
   setup: {
     title: 'Monte seu teste',
     lede: 'Três escolhas e a IA prepara as perguntas. O resto tem um padrão sensato.',

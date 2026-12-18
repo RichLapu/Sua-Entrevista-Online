@@ -40,7 +40,11 @@ export function ResultsView() {
   return <Results session={session} />
 }
 
-function Results({ session }: { session: Session }) {
+/**
+ * Relatório de uma sessão concluída. Com `sample`, é a página de exemplo: as ações que
+ * criariam testes a partir desta sessão dão lugar a um convite para montar o seu.
+ */
+export function Results({ session, sample = false }: { session: Session; sample?: boolean }) {
   const router = useRouter()
   const [error, setError] = useState(false)
   const results = computeResults(session)
@@ -78,7 +82,8 @@ function Results({ session }: { session: Session }) {
             <span className="font-semibold text-ink">{config.role}</span> ·{' '}
             {t.levels[config.level].label} · {t.modes[config.mode].label}
           </p>
-          <h1 className="sr-only">{t.results.title}</h1>
+          {/* No exemplo, a página já tem o seu próprio h1. */}
+          {!sample && <h1 className="sr-only">{t.results.title}</h1>}
           <div className="mt-5 flex flex-wrap items-center gap-6">
             <ScoreRing score={results.score} size="lg" />
             <div className="min-w-0 flex-1 basis-64">
@@ -111,33 +116,45 @@ function Results({ session }: { session: Session }) {
           <h2 id="actions" className="sr-only">
             {t.results.actions}
           </h2>
-          {results.weakQuestionIds.length > 0 && (
-            <Button
-              size="lg"
-              onClick={() => go(startRetrySession(session, results.weakQuestionIds))}
-            >
-              {t.results.retryWeak(results.weakQuestionIds.length)}
-            </Button>
+          {sample ? (
+            <>
+              <ButtonLink href="/setup" size="lg">
+                {t.sample.cta}
+                <span aria-hidden>→</span>
+              </ButtonLink>
+              <p className="text-sm text-ink-2">{t.sample.ctaHint}</p>
+            </>
+          ) : (
+            <>
+              {results.weakQuestionIds.length > 0 && (
+                <Button
+                  size="lg"
+                  onClick={() => go(startRetrySession(session, results.weakQuestionIds))}
+                >
+                  {t.results.retryWeak(results.weakQuestionIds.length)}
+                </Button>
+              )}
+              <Button
+                variant={results.weakQuestionIds.length > 0 ? 'secondary' : 'primary'}
+                onClick={() => go(startSession(config))}
+              >
+                {t.results.newSame}
+              </Button>
+              <Button
+                variant="quiet"
+                onClick={() => {
+                  saveLastConfig(config)
+                  router.push('/setup')
+                }}
+              >
+                {t.results.changeConfig}
+              </Button>
+              <Button variant="quiet" onClick={() => window.print()}>
+                {t.results.print}
+              </Button>
+              {error && <Notice tone="danger" role="alert" title={t.results.retryFailed} />}
+            </>
           )}
-          <Button
-            variant={results.weakQuestionIds.length > 0 ? 'secondary' : 'primary'}
-            onClick={() => go(startSession(config))}
-          >
-            {t.results.newSame}
-          </Button>
-          <Button
-            variant="quiet"
-            onClick={() => {
-              saveLastConfig(config)
-              router.push('/setup')
-            }}
-          >
-            {t.results.changeConfig}
-          </Button>
-          <Button variant="quiet" onClick={() => window.print()}>
-            {t.results.print}
-          </Button>
-          {error && <Notice tone="danger" role="alert" title={t.results.retryFailed} />}
         </section>
       </header>
 
@@ -212,7 +229,8 @@ function Results({ session }: { session: Session }) {
         </h2>
         <ol className="mt-5 flex flex-col border-t border-rule">
           {results.questions.map((r, i) => (
-            <ReviewItem key={r.question.id} result={r} index={i} />
+            // No exemplo, a primeira questão já vem aberta para mostrar o feedback completo.
+            <ReviewItem key={r.question.id} result={r} index={i} open={sample && i === 0} />
           ))}
         </ol>
       </section>
@@ -220,7 +238,15 @@ function Results({ session }: { session: Session }) {
   )
 }
 
-function ReviewItem({ result, index }: { result: QuestionResult; index: number }) {
+function ReviewItem({
+  result,
+  index,
+  open = false,
+}: {
+  result: QuestionResult
+  index: number
+  open?: boolean
+}) {
   const { question, item } = result
   const status = !result.answered
     ? item.skipped
@@ -236,7 +262,7 @@ function ReviewItem({ result, index }: { result: QuestionResult; index: number }
 
   return (
     <li className="border-b border-rule">
-      <details className="group">
+      <details className="group" open={open}>
         <summary className="flex cursor-pointer list-none items-baseline gap-4 py-4 [&::-webkit-details-marker]:hidden">
           <span className="w-6 shrink-0 text-sm text-ink-3 tabular-nums">{index + 1}</span>
           <span className="min-w-0 flex-1">

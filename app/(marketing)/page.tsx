@@ -40,7 +40,7 @@ export default function HomePage() {
               {t.home.cta}
               <span aria-hidden>→</span>
             </ButtonLink>
-            <ButtonLink href="#exemplo" variant="secondary" size="lg">
+            <ButtonLink href="/exemplo" variant="secondary" size="lg">
               {t.home.seeSample}
             </ButtonLink>
           </div>

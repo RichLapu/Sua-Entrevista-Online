@@ -164,3 +164,41 @@ test('configurações: apagar todos os dados limpa histórico, tema e chave', as
   await page.getByRole('link', { name: 'Histórico' }).click()
   await expect(page.getByText('Nenhum teste por aqui ainda.')).toBeVisible()
 })
+
+test('entrevista: responde falando e mostra ritmo e vícios da fala', async ({ page }) => {
+  // Reconhecimento de voz simulado: devolve uma frase logo depois de começar.
+  await page.addInitScript(() => {
+    class FakeRecognition {
+      onresult: ((e: unknown) => void) | null = null
+      onerror: ((e: unknown) => void) | null = null
+      onend: (() => void) | null = null
+      start() {
+        setTimeout(() => {
+          this.onresult?.({
+            resultIndex: 0,
+            results: [{ isFinal: true, 0: { transcript: 'então tipo eu avaliei a gravidade né' } }],
+          })
+        }, 200)
+      }
+      stop() {
+        setTimeout(() => this.onend?.(), 20)
+      }
+      abort() {}
+    }
+    const w = window as unknown as Record<string, unknown>
+    w.SpeechRecognition = FakeRecognition
+    w.webkitSpeechRecognition = FakeRecognition
+  })
+  await page.route('**/api/generate', (route) => json(route, { questions: interviewQuestions }))
+  await setup(page, { role: 'Enfermeiro', mode: 'Entrevista simulada' })
+
+  await page.getByRole('button', { name: 'Responder falando' }).click()
+  await expect(page.getByLabel('Sua resposta')).toHaveValue('Então tipo eu avaliei a gravidade né')
+  await page.waitForTimeout(3000) // as métricas aparecem a partir de 3 s de fala
+  await page.getByRole('button', { name: 'Parar de gravar' }).click()
+
+  const summary = page.getByRole('region', { name: 'Sua fala' })
+  await expect(summary).toBeVisible()
+  await expect(summary).toContainText('“tipo” ×1')
+  await expect(summary).toContainText('“né” ×1')
+})

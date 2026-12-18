@@ -298,6 +298,7 @@ function QuestionScreen({
             key={question.id}
             question={question}
             item={item}
+            language={config.language}
             busy={evaluating}
             pending={session.pending?.questionId === question.id ? session.pending.target : null}
             onAnswer={(text) =>

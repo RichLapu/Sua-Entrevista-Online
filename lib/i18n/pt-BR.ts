@@ -263,6 +263,31 @@ export const ptBR = {
       `${n.toLocaleString('pt-BR')} / ${max.toLocaleString('pt-BR')}`,
     submit: 'Enviar para avaliação',
     submitHint: 'Ctrl + Enter envia',
+    voice: {
+      start: 'Responder falando',
+      stop: 'Parar de gravar',
+      listening: 'Ouvindo',
+      privacy:
+        'A fala vira texto pelo serviço de voz do navegador (no Chrome e no Edge, do Google). Você pode revisar o texto antes de enviar.',
+      errors: {
+        denied:
+          'O microfone foi bloqueado. Libere o acesso nas permissões do site e tente de novo.',
+        'no-mic': 'Nenhum microfone encontrado neste dispositivo.',
+        failed: 'O reconhecimento de voz falhou. Tente de novo ou digite a resposta.',
+      },
+      metricsTitle: 'Sua fala',
+      metricsHint: 'Calculado só sobre o trecho ditado, aqui no navegador.',
+      time: 'Tempo falando',
+      pace: 'Ritmo',
+      wpm: (n: number) => `${n} palavras/min`,
+      paceLabel: {
+        slow: 'Devagar: tente um pouco mais de ritmo',
+        good: 'Ritmo bom para entrevista',
+        fast: 'Rápido: respire entre as ideias',
+      },
+      fillers: 'Vícios de linguagem',
+      noFillers: 'Nenhum vício encontrado',
+    },
     evaluating: 'Lendo sua resposta…',
     evaluationReady: 'Avaliação pronta.',
     evaluationFailed: 'Não deu para avaliar',

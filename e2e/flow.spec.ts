@@ -1,5 +1,10 @@
 import { type Page, type Route, expect, test } from '@playwright/test'
-import { evaluation, interviewQuestions, quizQuestions } from '../lib/test/fixtures'
+import {
+  evaluation,
+  generatedProfile,
+  interviewQuestions,
+  quizQuestions,
+} from '../lib/test/fixtures'
 
 /**
  * Fluxo completo com a IA simulada: as rotas /api/* são interceptadas no navegador,
@@ -12,7 +17,8 @@ const json = (route: Route, body: unknown, status = 200) =>
 async function setup(page: Page, opts: { role: string; mode: 'Quiz' | 'Entrevista simulada' }) {
   await page.goto('/')
   await page.getByRole('link', { name: 'Montar meu teste' }).click()
-  await page.getByLabel('Qual vaga você quer treinar?').fill(opts.role)
+  await page.getByText('Digitar o cargo', { exact: true }).click()
+  await page.getByLabel('Cargo', { exact: true }).fill(opts.role)
   await page.getByRole('radio', { name: /Júnior/ }).check()
   await page.getByRole('radio', { name: new RegExp(opts.mode) }).check()
   await page.getByRole('button', { name: 'Montar meu teste' }).click()
@@ -23,7 +29,7 @@ test('quiz: monta, responde com correção imediata, conclui e refaz a fraca', a
   const gate = new Promise<void>((r) => (release = r))
   await page.route('**/api/generate', async (route) => {
     await gate
-    await json(route, { questions: quizQuestions })
+    await json(route, { questions: quizQuestions, profile: generatedProfile })
   })
 
   await setup(page, { role: 'Auxiliar de Contabilidade', mode: 'Quiz' })
@@ -63,7 +69,9 @@ test('quiz: monta, responde com correção imediata, conclui e refaz a fraca', a
 test('entrevista: avalia, oferece aprofundamento e pede confirmação ao concluir', async ({
   page,
 }) => {
-  await page.route('**/api/generate', (route) => json(route, { questions: interviewQuestions }))
+  await page.route('**/api/generate', (route) =>
+    json(route, { questions: interviewQuestions, profile: generatedProfile }),
+  )
   const evaluations: unknown[] = []
   await page.route('**/api/evaluate', async (route) => {
     evaluations.push(route.request().postDataJSON())
@@ -109,7 +117,7 @@ test('erro na geração mostra o motivo e permite tentar de novo', async ({ page
     calls += 1
     return calls === 1
       ? json(route, { error: { code: 'rate_limited', retryable: true } }, 429)
-      : json(route, { questions: quizQuestions })
+      : json(route, { questions: quizQuestions, profile: generatedProfile })
   })
 
   await setup(page, { role: 'Vendedor', mode: 'Quiz' })
@@ -121,7 +129,9 @@ test('erro na geração mostra o motivo e permite tentar de novo', async ({ page
 })
 
 test('histórico lista o teste e apaga com confirmação', async ({ page }) => {
-  await page.route('**/api/generate', (route) => json(route, { questions: quizQuestions }))
+  await page.route('**/api/generate', (route) =>
+    json(route, { questions: quizQuestions, profile: generatedProfile }),
+  )
   await setup(page, { role: 'Analista de RH', mode: 'Quiz' })
   await expect(page.getByRole('heading', { name: /base principal/ })).toBeVisible()
 
@@ -141,7 +151,9 @@ test('teste inexistente explica que os dados ficam no navegador', async ({ page 
 })
 
 test('configurações: apagar todos os dados limpa histórico, tema e chave', async ({ page }) => {
-  await page.route('**/api/generate', (route) => json(route, { questions: quizQuestions }))
+  await page.route('**/api/generate', (route) =>
+    json(route, { questions: quizQuestions, profile: generatedProfile }),
+  )
   await setup(page, { role: 'Recepcionista', mode: 'Quiz' })
   await expect(page.getByRole('heading', { name: /base principal/ })).toBeVisible()
 
@@ -189,7 +201,9 @@ test('entrevista: responde falando e mostra ritmo e vícios da fala', async ({ p
     w.SpeechRecognition = FakeRecognition
     w.webkitSpeechRecognition = FakeRecognition
   })
-  await page.route('**/api/generate', (route) => json(route, { questions: interviewQuestions }))
+  await page.route('**/api/generate', (route) =>
+    json(route, { questions: interviewQuestions, profile: generatedProfile }),
+  )
   await setup(page, { role: 'Enfermeiro', mode: 'Entrevista simulada' })
 
   await page.getByRole('button', { name: 'Responder falando' }).click()
@@ -201,4 +215,53 @@ test('entrevista: responde falando e mostra ritmo e vícios da fala', async ({ p
   await expect(summary).toBeVisible()
   await expect(summary).toContainText('“tipo” ×1')
   await expect(summary).toContainText('“né” ×1')
+})
+
+test('anúncio colado: a IA identifica cargo e nível e a avaliação recebe o anúncio', async ({
+  page,
+}) => {
+  const posting =
+    'Desenvolvedor(a) Web Fullstack\nPleno · Remoto\nRequisitos: PHP, ReactJS e MySQL.'
+  let generateBody: { config: Record<string, unknown> } | undefined
+  let evaluateBody: { context: Record<string, unknown> } | undefined
+  await page.route('**/api/generate', (route) => {
+    generateBody = route.request().postDataJSON()
+    return json(route, {
+      questions: interviewQuestions,
+      profile: { role: 'Desenvolvedor(a) Web Fullstack', level: 'pleno' },
+    })
+  })
+  await page.route('**/api/evaluate', (route) => {
+    evaluateBody = route.request().postDataJSON()
+    return json(route, { evaluation: evaluation() })
+  })
+
+  await page.goto('/setup')
+  await page.getByLabel('Anúncio da vaga').fill(posting)
+  await expect(page.getByRole('radio', { name: /Identificar no anúncio/ })).toBeChecked()
+  await page.getByRole('radio', { name: /Entrevista simulada/ }).check()
+  await page.getByRole('button', { name: 'Montar meu teste' }).click()
+
+  await expect(page.getByText('Desenvolvedor(a) Web Fullstack', { exact: true })).toBeVisible()
+  await expect(page.getByText(/Pleno · Entrevista simulada/)).toBeVisible()
+  expect(generateBody?.config).not.toHaveProperty('role')
+  expect(generateBody?.config).not.toHaveProperty('level')
+  expect(generateBody?.config.jobPosting).toBe(posting)
+
+  await page.getByLabel('Sua resposta').first().fill('Uso índices e analiso o plano da query.')
+  await page.getByRole('button', { name: 'Enviar para avaliação' }).click()
+  await expect
+    .poll(() => evaluateBody?.context)
+    .toMatchObject({
+      role: 'Desenvolvedor(a) Web Fullstack',
+      level: 'pleno',
+      jobPosting: posting,
+    })
+})
+
+test('anúncio vazio mostra o erro no campo do anúncio', async ({ page }) => {
+  await page.goto('/setup')
+  await page.getByRole('button', { name: 'Montar meu teste' }).click()
+  await expect(page.getByText(/Cole o texto do anúncio da vaga/)).toBeVisible()
+  await expect(page).toHaveURL(/\/setup$/)
 })

@@ -99,3 +99,6 @@ export function withoutProfile({ role, level, ...rest }: TestConfig) {
   void level
   return rest
 }
+
+/** Perfil que a API devolve com as questões. Nos testes, o cargo digitado prevalece. */
+export const generatedProfile = { role: 'Enfermeiro', level: 'junior' } as const

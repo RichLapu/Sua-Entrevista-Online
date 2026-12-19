@@ -7,7 +7,9 @@ import { Chip } from '@/components/ui/chip'
 import { ChoiceList, Segmented } from '@/components/ui/choice'
 import { Field, Input, Textarea } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
+import { usePdfImport } from '@/lib/hooks/use-pdf-import'
 import { t } from '@/lib/i18n'
+import { cn } from '@/lib/utils/cn'
 import {
   DIFFICULTIES,
   FOCUSES,
@@ -358,9 +360,52 @@ function Resume({
           value={resume}
           onChange={(v) => onChange({ resume: v })}
         />
+        <ResumePdf onText={(text) => onChange({ resume: text })} />
         {error && <p className="text-sm text-danger">{error}</p>}
       </div>
     </details>
+  )
+}
+
+/** Botão para importar o currículo de um PDF; o texto vai para o campo acima. */
+function ResumePdf({ onText }: { onText: (text: string) => void }) {
+  const { state, importFile } = usePdfImport({ max: LIMITS.contextMax, onText })
+  const reading = state.status === 'reading'
+  return (
+    <div className="-mt-3 flex flex-col gap-2">
+      <label
+        className={cn(
+          'inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-md border border-rule-strong px-4 text-sm font-medium transition-colors hover:bg-sunken focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
+          reading && 'pointer-events-none opacity-60',
+        )}
+      >
+        <input
+          type="file"
+          accept="application/pdf,.pdf"
+          className="sr-only"
+          disabled={reading}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void importFile(file)
+          }}
+        />
+        <span aria-hidden>📄</span>
+        {reading ? t.setup.resumePdf.reading : t.setup.resumePdf.attach}
+      </label>
+      <p className="text-xs text-ink-3">{t.setup.resumePdf.privacy}</p>
+      <p role="status" className="text-sm empty:hidden">
+        {state.status === 'done' && (
+          <span className="text-success">
+            {t.setup.resumePdf.done}
+            {state.clipped && ` ${t.setup.resumePdf.clipped}`}
+          </span>
+        )}
+        {state.status === 'error' && (
+          <span className="text-danger">{t.setup.resumePdf.errors[state.code]}</span>
+        )}
+      </p>
+    </div>
   )
 }
 

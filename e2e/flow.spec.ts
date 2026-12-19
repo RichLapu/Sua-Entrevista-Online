@@ -265,3 +265,13 @@ test('anúncio vazio mostra o erro no campo do anúncio', async ({ page }) => {
   await expect(page.getByText(/Cole o texto do anúncio da vaga/)).toBeVisible()
   await expect(page).toHaveURL(/\/setup$/)
 })
+
+test('currículo em PDF: lê o texto no navegador e tira e-mail e telefone', async ({ page }) => {
+  await page.goto('/setup')
+  await page.getByText('Adicionar seu currículo').click()
+  await page.getByLabel('Anexar PDF').setInputFiles('e2e/fixtures/curriculo.pdf')
+  await expect(page.getByText('Texto do PDF importado')).toBeVisible()
+  const resume = page.getByLabel('Seu currículo')
+  await expect(resume).toHaveValue(/Ana Souza[\s\S]*6 anos de experiencia em UBS/)
+  await expect(resume).not.toHaveValue(/@|91234/)
+})

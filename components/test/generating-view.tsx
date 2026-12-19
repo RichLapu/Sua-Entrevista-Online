@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useCreepingProgress } from '@/lib/hooks/use-creeping-progress'
 import { t } from '@/lib/i18n'
 import type { TestSetup } from '@/lib/schemas'
 import { cn } from '@/lib/utils/cn'
@@ -13,6 +14,7 @@ export function GeneratingView({ config }: { config: TestSetup }) {
   const fromPosting = !config.role || !config.level
   const steps = fromPosting ? t.test.generatingStepsFromPosting : t.test.generatingSteps
   const [step, setStep] = useState(0)
+  const progress = useCreepingProgress()
 
   useEffect(() => {
     const id = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), STEP_MS)
@@ -34,11 +36,13 @@ export function GeneratingView({ config }: { config: TestSetup }) {
           ? t.test.generating(config.role, t.levels[config.level].label)
           : t.test.generatingFromPosting}
       </h1>
-      <div aria-hidden className="mt-8 h-1 overflow-hidden rounded-full bg-sunken">
+      {/* Anda sempre (devagar, sem chegar ao fim) e tem um brilho correndo: mostra que está trabalhando. */}
+      <div aria-hidden className="relative mt-8 h-1.5 overflow-hidden rounded-full bg-sunken">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-accent/40 to-accent transition-[width] duration-700"
-          style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+          className="h-full rounded-full bg-gradient-to-r from-accent/40 to-accent shadow-[0_0_12px_var(--glow-strong)] transition-[width] duration-300 ease-linear"
+          style={{ width: `${progress * 100}%` }}
         />
+        <div className="absolute inset-y-0 left-0 w-1/4 animate-shimmer bg-gradient-to-r from-transparent via-white/35 to-transparent motion-reduce:hidden" />
       </div>
       <ol className="mt-8 flex flex-col gap-4">
         {steps.map((label, i) => (

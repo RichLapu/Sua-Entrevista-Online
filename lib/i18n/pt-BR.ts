@@ -188,6 +188,20 @@ export const ptBR = {
     resumeHint:
       'Opcional. A IA pergunta sobre suas experiências e sobre o que falta para a vaga. Tire telefone, e-mail e endereço antes de colar.',
     resumePlaceholder: 'Cole aqui o texto do currículo',
+    resumePdf: {
+      attach: 'Anexar PDF',
+      reading: 'Lendo o PDF…',
+      privacy:
+        'O PDF é lido aqui no seu navegador e não é enviado. E-mail e telefone são removidos.',
+      done: 'Texto do PDF importado. Confira e ajuste se precisar.',
+      clipped: 'O currículo passou do limite e foi cortado no fim.',
+      errors: {
+        too_big: 'Esse PDF passa de 5 MB. Use um arquivo menor ou cole o texto.',
+        not_pdf: 'Esse arquivo não é um PDF.',
+        no_text: 'Não achamos texto nesse PDF (parece ser uma imagem escaneada). Cole o texto.',
+        failed: 'Não deu para ler esse PDF. Cole o texto.',
+      },
+    },
     charsLeft: (n: number) => `${n} caracteres restantes`,
     levelLabel: 'Qual o nível da vaga?',
     levelAuto: 'Identificar no anúncio',

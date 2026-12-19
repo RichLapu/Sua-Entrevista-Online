@@ -15,6 +15,7 @@ import { canFinish } from '@/lib/session/machine'
 import { saveLastConfig } from '@/lib/storage/prefs'
 import { cn } from '@/lib/utils/cn'
 import { GeneratingView } from './generating-view'
+import { useGenerationFinish } from '@/lib/hooks/use-generation-finish'
 import { InterviewAnswer } from './interview-answer'
 import { QuizAnswer } from './quiz-answer'
 import { StateMessage } from './state-message'
@@ -25,6 +26,7 @@ const KEY_ERRORS = ['invalid_key', 'misconfigured', 'rate_limited']
 export function TestRunner() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const { snapshot, session, dispatch } = useTestSession(sessionId)
+  const finishing = useGenerationFinish(session?.status ?? 'generating')
 
   if (snapshot.kind === 'loading') return <RunnerSkeleton />
   if (snapshot.kind === 'missing')
@@ -39,8 +41,8 @@ export function TestRunner() {
           <Notice tone="warning" title={t.common.saveFailed} />
         </div>
       )}
-      {session.status === 'generating' ? (
-        <GeneratingView config={session.config} />
+      {session.status === 'generating' || finishing ? (
+        <GeneratingView config={session.config} done={finishing} />
       ) : session.status === 'error' ? (
         <GenerationError session={session} onRetry={() => dispatch({ type: 'RETRY_GENERATION' })} />
       ) : session.status === 'completed' ? (

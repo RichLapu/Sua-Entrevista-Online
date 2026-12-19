@@ -239,6 +239,7 @@ export const ptBR = {
   test: {
     generating: (role: string, level: string) => `Montando perguntas para ${role} ${level}…`,
     generatingFromPosting: 'Lendo o anúncio e montando suas perguntas…',
+    generatingDone: 'Pronto! Abrindo seu teste…',
     generatingStepsFromPosting: [
       'Identificando o cargo e o nível no anúncio',
       'Separando requisitos, ferramentas e responsabilidades',
